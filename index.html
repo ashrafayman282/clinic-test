@@ -229,12 +229,12 @@ function go(tab) {
 }
 
 // ---------- التحديث المباشر ----------
-let channel, poll, refreshT;
+let channel, poll, refreshT, sheetDirty = false;
 function softRefresh() {
   clearTimeout(refreshT);
   refreshT = setTimeout(() => {
     if (state.tab === 'today' && $('modal').classList.contains('hidden')) renderToday(true);
-    if (state.modalVisit && !$('modal').classList.contains('hidden')) openPay(state.modalVisit, true);
+    if (state.modalVisit && !sheetDirty && !$('modal').classList.contains('hidden')) openPay(state.modalVisit, true);
   }, 400);
 }
 function startLive() {
@@ -434,7 +434,7 @@ function openCredit(pid, kind) {
 async function openPay(id, silent) {
   if (!canMoney()) { toast('ليس لديكِ صلاحية عرض الحسابات', true); return; }
   try {
-    state.modalVisit = id;
+    state.modalVisit = id; if (!silent) sheetDirty = false;
     const [v, a, pays, adjs] = await Promise.all([
       q(sb.from('visits').select('*, patients(full_name)').eq('id', id).single()),
       q(sb.from('visit_accounts').select('*').eq('visit_id', id).single()),
@@ -880,10 +880,12 @@ async function renderReviews() {
 // ---------- النافذة المنبثقة ----------
 function sheet(html) { $('sheet').innerHTML = html; $('modal').classList.remove('hidden'); }
 function closeModal() {
-  $('modal').classList.add('hidden'); state.modalVisit = null;
+  $('modal').classList.add('hidden'); state.modalVisit = null; sheetDirty = false;
   if (state.tab === 'today') renderToday(true); else if (state.tab === 'accounts') loadReport(); else if (state.tab === 'followup') loadFollow(); else if (state.tab === 'staff') renderStaff();
 }
 $('modal').addEventListener('click', (e) => { if (e.target === $('modal')) closeModal(); });
+$('sheet').addEventListener('input', () => { sheetDirty = true; });
+$('sheet').addEventListener('change', () => { sheetDirty = true; });
 
 // ---------- الأحداث ----------
 let busy = false;
@@ -1068,3 +1070,4 @@ sb.auth.getSession().then(({ data }) => { if (data.session) enter(data.session);
 </script>
 </body>
 </html>
+
