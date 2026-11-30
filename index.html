@@ -512,13 +512,13 @@ async function loadDayVisits() {
 async function openOrder() {
   await loadDayVisits(); const L = ordList();
   const row = (v, i, A) => `<div class="card" style="display:flex;align-items:center;gap:8px;padding:8px"><div class="qn" style="margin:0">${v.queue_no}</div>
-      <div style="flex:1"><b>${esc(v.patients.full_name)}</b><div class="muted">${v.requested_time ? '🕐 ' + fmtRT(v.requested_time) : 'بدون وقت مطلوب'}${v.late ? ' · ⏰ متأخر' : ''}</div></div>
+      <div style="flex:1"><b>${esc(v.patients.full_name)}</b><div class="muted">${v.requested_time ? '🕐 ' + fmtRT(v.requested_time) : 'بدون وقت مطلوب'}${v.late ? ' · ⏰ متأخر' : ''} · ${v.status === 'arrived' ? '<span style="color:#2e9e6b;font-weight:700">✅ حاضرة</span>' : '<span style="color:#c98a12;font-weight:700">🕐 لم تحضر</span>'}</div></div>
       <button class="b sec" data-act="mv" data-id="${v.id}" data-dir="-1" ${i === 0 ? 'disabled' : ''}>⬆️</button><button class="b sec" data-act="mv" data-id="${v.id}" data-dir="1" ${i === A.length - 1 ? 'disabled' : ''}>⬇️</button></div>`;
   const sec = (t, A) => `<h3 style="margin:12px 0 6px">${t} <span class="muted">(${A.length})</span></h3>` + (A.length ? A.map((v, i) => row(v, i, A)).join('') : '<p class="muted">لا يوجد</p>');
   sheet(`<h2>ترتيب الأدوار · ${fmtDate(state.date)}</h2>
     <p class="muted">رتّبي الحجوزات بالأسهم حسب الجدول. الأرقام بتتغير تلقائيًا مع الترتيب.</p>
     <div class="row" style="margin-bottom:10px"><button class="b sec" data-act="sortt">⏱ رتّب حسب الوقت المطلوب</button></div>
-    ${L.length ? sec('✅ منتظرات (حاضرات)', L.filter(v => v.status === 'arrived')) + sec('🕐 لم تحضر بعد', L.filter(v => v.status !== 'arrived')) : '<p class="muted">لا توجد حجوزات منتظرة في هذا اليوم</p>'}
+    ${L.length ? L.map((v, i) => row(v, i, L)).join('') : '<p class="muted">لا توجد حجوزات منتظرة في هذا اليوم</p>'}
     <button class="btn sec" data-act="close" style="margin-top:10px">إغلاق</button>`);
 }
 const bulkMsg = (v) => `أهلًا ${v.patients.full_name}، تم تأكيد حجزك يوم ${fmtDate(v.visit_date)}.${v.requested_time ? ' الموعد التقريبي ' + fmtRT(v.requested_time) + '.' : ''} رقم دورك: ${v.queue_no}. لمتابعة دورك: ${trackUrl(v)}`;
