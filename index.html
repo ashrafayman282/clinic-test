@@ -275,7 +275,7 @@ function visitCard(v) {
   return `<div class="card visit ${v.is_urgent ? 'urgent' : ''}"><div class="qn ${v.is_urgent ? 'u' : ''}">${v.is_urgent ? '🚨' : v.queue_no}</div><div class="vbody">
     <div class="vname" ${can('view_history') || can('edit_patients') ? `data-act="profile" data-pid="${v.patient_id}" style="cursor:pointer"` : ''}>${esc(p.full_name)}</div>
     <div class="muted">${TYPE[v.visit_type]} · حجز ${v.booking_no} · ${esc(p.phone)} · ${v.booking_source === 'phone' ? '📞 هاتفي' : '🏥 بالمركز'}</div>
-    <div style="margin:4px 0">${stChip} ${v.is_urgent ? '<span class="chip urg">🚨 كشف مستعجل</span> ' : ''}${v.late ? '<span class="chip late">⏰ متأخر</span> ' : ''}${showMoney ? `<span class="chip ${a.pay_status}">${PAYS[a.pay_status]}</span>` : ''} <span class="chip preg">🤰 ${PREG[v.pregnancy_status] || ''}</span></div>
+    <div style="margin:4px 0">${stChip} ${v.is_urgent ? '<span class="chip urg">🚨 كشف مستعجل</span> ' : ''}${v.late ? '<span class="chip late">⏰ متأخر</span> ' : ''}${v.requested_time ? `<span class="chip">🕐 ${fmtRT(v.requested_time)}</span> ` : ''}${showMoney ? `<span class="chip ${a.pay_status}">${PAYS[a.pay_status]}</span>` : ''} <span class="chip preg">🤰 ${PREG[v.pregnancy_status] || ''}</span></div>
     ${v.postponed_from_date ? `<div class="muted">↪ مؤجل من ${fmtDate(v.postponed_from_date)}</div>` : ''}
     ${isPost(v) || !showMoney ? '' : `<div class="money">القيمة ${money(a.fee)} · المدفوع ${money(a.paid)} · المتبقي ${money(a.remaining)}</div>`}
     ${v.admin_notes ? `<div class="muted">📝 ${esc(v.admin_notes)}</div>` : ''}
@@ -323,7 +323,7 @@ function paintToday() {
   const segBtn = (k, label, n) => `<button data-act="sec" data-s="${k}" class="${state.sec === k ? 'on' : ''}" style="--c:${k === 'remaining' ? '#8e6bb0' : k === 'done' ? '#2e9e6b' : '#d64545'}"><b>${n}</b>${label}</button>`;
   $('main').innerHTML = head('today', dayName(d) + ' ' + fmtDate(d)) + `
     <div class="doc ${on ? 'on' : 'off'}"><strong>${on ? '🟢 الدكتورة وصلت العيادة' : (dayEnded ? '✅ انتهى العمل اليوم' : '🔴 الدكتورة لم تصل بعد')}</strong></div>
-    ${times ? `<p class="muted" style="margin-top:-6px">${esc(times)}</p>` : ''}${adminBtns}
+    ${times ? `<p class="muted" style="margin-top:-6px">${esc(times)}</p>` : ''}${adminBtns}${can('book') ? `<div class="row" style="margin-bottom:12px"><button class="b sec" data-act="order">🗂 ترتيب اليوم وإرسال الروابط</button></div>` : ''}
     <div class="field"><label>اختيار يوم آخر</label><input type="date" id="dayPick" value="${d}"></div>
     <div class="cur"><div><b>${qs.current_urgent ? '🚨' : (qs.current ?? '-')}</b><span class="muted">الدور الحالي</span></div>
       <div><b>${qs.next_urgent ? '🚨' : (qs.next ?? '-')}</b><span class="muted">الدور التالي</span></div>
@@ -374,6 +374,7 @@ function renderBook() {
     <div class="field"><label>تم استلام الحجز</label><select id="bsrc"><option value="in_person">من داخل المركز</option><option value="phone">اتصال هاتفي</option></select></div>
     <div class="card" style="background:#faf3fc;margin-bottom:12px">القيمة: <b id="bfee" style="font-size:20px;color:var(--dark)"></b>
       ${can('edit_fee') ? `<div class="field" style="margin:8px 0 0"><label>سعر مختلف (اختياري)</label><input id="bfo" type="number" min="0" step="1" inputmode="numeric"></div>` : ''}</div>
+    <div class="field"><label>الوقت المطلوب (اختياري)</label><input type="time" id="brt"><div class="muted">يُكتب للتنظيم فقط، والدور يُرتَّب لاحقًا من شاشة "ترتيب اليوم".</div></div>
     <div class="field"><label>ملاحظات إدارية (اختياري)</label><textarea id="bnotes" rows="2"></textarea></div>
     <button class="btn" id="bsubmit" style="background:#2e9e6b">تسجيل الحجز</button></form></div>`;
   updateFee();
@@ -491,6 +492,33 @@ function candOut() {
     ${can('queue_late') ? '<button class="btn" data-act="cand_late" style="background:#c98a12;margin-bottom:8px">⏰ تأخير في الحضور<br><small>تعود آخر القائمة بشارة «متأخر»</small></button>' : ''}
     ${can('postpone') && !c.is_urgent ? '<button class="btn" data-act="cand_post" style="background:#2b6cb0;margin-bottom:8px">📅 تأجيل لموعد آخر</button>' : ''}
     <button class="btn sec" data-act="cand_back">رجوع</button>`);
+}
+const fmtRT = (t) => { const [h, m] = String(t).split(':').map(Number); const ap = h >= 12 ? 'م' : 'ص'; return ((h % 12) || 12) + ':' + String(m).padStart(2, '0') + ' ' + ap; };
+const ordList = () => state.visits.filter(v => ['waiting', 'arrived'].includes(v.status) && !v.is_urgent);
+async function loadDayVisits() {
+  state.visits = await q(sb.from('visits').select('*, patients(full_name, phone, patient_no)').eq('visit_date', state.date).order('sort_key'));
+}
+async function openOrder() {
+  await loadDayVisits(); const L = ordList();
+  sheet(`<h2>ترتيب اليوم · ${fmtDate(state.date)}</h2>
+    <p class="muted">رتّبي الحجوزات بالأسهم حسب الجدول. الأرقام بتتغير تلقائيًا مع الترتيب. بعد ما تخلصي اضغطي "إرسال الروابط".</p>
+    <div class="row" style="margin-bottom:10px"><button class="b sec" data-act="sortt">⏱ رتّب حسب الوقت المطلوب</button><button class="b ok" data-act="bulk">📨 إرسال الروابط للجميع</button></div>
+    ${L.length ? L.map((v, i) => `<div class="card" style="display:flex;align-items:center;gap:8px;padding:8px"><div class="qn" style="margin:0">${v.queue_no}</div>
+      <div style="flex:1"><b>${esc(v.patients.full_name)}</b><div class="muted">${v.requested_time ? '🕐 ' + fmtRT(v.requested_time) : 'بدون وقت مطلوب'}${v.late ? ' · ⏰ متأخر' : ''}</div></div>
+      <button class="b sec" data-act="mv" data-id="${v.id}" data-dir="-1" ${i === 0 ? 'disabled' : ''}>⬆️</button><button class="b sec" data-act="mv" data-id="${v.id}" data-dir="1" ${i === L.length - 1 ? 'disabled' : ''}>⬇️</button></div>`).join('') : '<p class="muted">لا توجد حجوزات منتظرة في هذا اليوم</p>'}
+    <button class="btn sec" data-act="close" style="margin-top:10px">إغلاق</button>`);
+}
+const bulkMsg = (v) => `أهلًا ${v.patients.full_name}، تم تأكيد حجزك يوم ${fmtDate(v.visit_date)}.${v.requested_time ? ' الموعد التقريبي ' + fmtRT(v.requested_time) + '.' : ''} رقم دورك: ${v.queue_no}. لمتابعة دورك: ${trackUrl(v)}`;
+async function openBulk(keep) {
+  if (!keep) await loadDayVisits(); const L = ordList().filter(v => !v.link_closed_at); const sent = state.sent || {};
+  const n = L.filter(v => sent[v.id]).length;
+  sheet(`<h2>إرسال الروابط · ${fmtDate(state.date)}</h2>
+    <p class="muted">كل مريضة ليها رابطها الخاص. اضغطي "إرسال" لكل واحدة وهتفتح محادثة واتساب جاهزة، وبعدها الزر بيبقى أخضر. تم ${n} من ${L.length}.</p>
+    ${L.map(v => `<div class="card" style="display:flex;align-items:center;gap:8px;padding:8px"><div class="qn" style="margin:0">${v.queue_no}</div>
+      <div style="flex:1"><b>${esc(v.patients.full_name)}</b><div class="muted">${esc(v.patients.phone)}${v.requested_time ? ' · 🕐 ' + fmtRT(v.requested_time) : ''}</div></div>
+      <button class="b ${sent[v.id] ? 'ok' : 'sec'}" data-act="bulkwa" data-id="${v.id}">${sent[v.id] ? '✔️ تم' : 'إرسال'}</button></div>`).join('') || '<p class="muted">لا توجد حجوزات</p>'}
+    <button class="btn sec" data-act="order" style="margin-top:10px">رجوع للترتيب</button>
+    <button class="btn sec" data-act="close" style="margin-top:8px">إغلاق</button>`);
 }
 function openPostpone(id, nm) {
   const v0 = state.visits.find(x => x.id === id); const pname = nm || (v0 && v0.patients.full_name); if (!pname) return;
@@ -916,6 +944,14 @@ document.addEventListener('click', async (e) => {
       const link = v.link_closed_at ? '' : ` لمتابعة دورك: ${trackUrl(v)}`;
       window.open(waLink(v.patients.phone, `أهلًا ${v.patients.full_name}، تم تأكيد حجزك يوم ${fmtDate(v.visit_date)}. رقم دورك: ${v.queue_no}.${link}`), '_blank', 'noopener');
     }
+    else if (act === 'order') { await openOrder(); }
+    else if (act === 'mv') { await rpc('move_visit', { p_visit_id: id, p_dir: Number(el.dataset.dir) }); await openOrder(); }
+    else if (act === 'sortt') { await rpc('sort_day_by_time', { p_date: state.date }); toast('تم الترتيب حسب الوقت المطلوب ✅'); await openOrder(); }
+    else if (act === 'bulk') { await openBulk(); }
+    else if (act === 'bulkwa') {
+      const v = state.visits.find(x => x.id === id); if (!v) return; state.sent = state.sent || {}; state.sent[id] = true;
+      window.open(waLink(v.patients.phone, bulkMsg(v)), '_blank', 'noopener'); await openBulk(true);
+    }
     else if (act === 'copylink') {
       const v = state.visits.find(x => x.id === id); if (!v) return;
       toast((await copyText(trackUrl(v))) ? 'تم نسخ رابط المتابعة ✅' : 'تعذر النسخ تلقائيًا', false);
@@ -1013,6 +1049,7 @@ document.addEventListener('submit', async (e) => {
       const v = await rpc('create_visit', { p_patient_id: p ? p.id : null, p_full_name: p ? null : name, p_phone: p ? null : $('bp').value, p_phone2: p ? null : ($('bp2').value || null),
         p_visit_date: urgent ? todayStr() : $('bd').value, p_visit_type: $('bt').value, p_fee: ov, p_notes: $('bnotes').value || null,
         p_pregnancy: $('bpreg').value, p_urgent: urgent, p_source: $('bsrc').value });
+      if ($('brt') && $('brt').value && !urgent) { try { await rpc('set_requested_time', { p_visit_id: v.id, p_time: $('brt').value }); } catch (e2) { toast(errMsg(e2), true); } }
       state.picked = null; renderBook();          // نموذج فارغ جاهز لحجز آخر
       toast(urgent ? `🚨 تم تسجيل كشف مستعجل لـ ${name}` : `✅ تم حجز ${name} — رقم الدور ${v.queue_no} (${fmtDate(v.visit_date)})`);
     } else if (kind === 'pay') {
