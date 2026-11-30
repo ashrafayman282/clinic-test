@@ -849,7 +849,23 @@ function renderSettings() {
       <div class="field"><label>سعر الكشف (جنيه)</label><input id="sx" type="number" min="0" step="1" value="${st.exam_fee}" inputmode="numeric"></div>
       <div class="field"><label>سعر الاستشارة (جنيه)</label><input id="sc" type="number" min="0" step="1" value="${st.consult_fee}" inputmode="numeric"></div>
       <div class="field"><label>سعر الكشف المستعجل (جنيه)</label><input id="su" type="number" min="0" step="1" value="${st.urgent_fee}" inputmode="numeric"></div>
-      <button class="btn" style="background:#4a5568">حفظ الأسعار</button></form></div>`;
+      <button class="btn" style="background:#4a5568">حفظ الأسعار</button></form></div><div class="card" id="scrcard"><h3>📺 شاشة الانتظار</h3><p class="muted">جارٍ التحميل...</p></div>`;
+  loadScreenCard();
+}
+const SCR_BOXES = [['current', 'الدور الحالي'], ['next', 'الدور التالي'], ['present', 'عدد الحاضرات'], ['absent', 'عدد من لم يحضرن بعد'], ['late', 'المتأخرات وأرقامهن']];
+const scrUrl = () => new URL('screen.html', location.href).href.split('#')[0].split('?')[0] + '#' + state.scr.key;
+async function loadScreenCard() {
+  const box = $('scrcard'); if (!box) return;
+  try {
+    state.scr = await rpc('get_screen_settings'); const c = state.scr.settings;
+    box.innerHTML = `<h3>📺 شاشة الانتظار</h3>
+      <p class="muted">رابط الشاشة للتليفزيون. أرقام فقط بدون أسماء.</p>
+      <div class="card" style="background:#faf3fc;word-break:break-all;direction:ltr;text-align:left;font-size:14px">${esc(scrUrl())}</div>
+      <div class="row" style="margin-bottom:10px"><button class="b ok" data-act="scropen">فتح الشاشة</button><button class="b sec" data-act="scrcopy">نسخ الرابط</button><button class="b danger" data-act="scrregen">تغيير الرابط</button></div>
+      <h3 style="margin-top:12px">الخانات المعروضة</h3>
+      ${SCR_BOXES.map(([k, l]) => `<label style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:12px;margin-bottom:8px"><input type="checkbox" data-scr="${k}" ${c[k] !== false ? 'checked' : ''} style="width:24px;min-height:24px"> <b>${l}</b></label>`).join('')}
+      <p class="muted">الخانة المخفية تختفي من الشاشة والباقي يكبر ليملأ المكان.</p>`;
+  } catch (e) { box.innerHTML = `<h3>📺 شاشة الانتظار</h3><div class="error">${esc(errMsg(e))}</div>`; }
 }
 
 // ---------- العيادات (لصاحب النظام فقط) ----------
@@ -949,6 +965,9 @@ document.addEventListener('click', async (e) => {
     }
     else if (act === 'postpone') openPostpone(id);
     else if (act === 'callnext') await openCall();
+    else if (act === 'scropen') window.open(scrUrl(), '_blank', 'noopener');
+    else if (act === 'scrcopy') { try { await navigator.clipboard.writeText(scrUrl()); toast('تم نسخ الرابط ✅'); } catch (e) { prompt('انسخي الرابط:', scrUrl()); } }
+    else if (act === 'scrregen') { if (!confirm('تغيير الرابط؟ الرابط القديم هيقف وهتحتاجي تفتحي الجديد على الشاشة.')) return; const k = await rpc('regen_screen_key'); state.scr.key = k; await loadScreenCard(); toast('تم تغيير الرابط ✅'); }
     else if (act === 'doctor') { await rpc('set_doctor_status', { p_event: el.dataset.ev }); await renderToday(true); }
     else if (act === 'pay') { await openPay(id); }
     else if (act === 'profile') { await openProfile(el.dataset.pid); }
@@ -1045,6 +1064,10 @@ document.addEventListener('input', (e) => {
 });
 document.addEventListener('change', (e) => {
   if (e.target.id === 'dayPick' && e.target.value) { state.date = e.target.value; renderToday(); }
+  if (e.target.dataset && e.target.dataset.scr) {
+    const c = {}; document.querySelectorAll('[data-scr]').forEach(x => { c[x.dataset.scr] = x.checked; });
+    rpc('set_screen_settings', { p: c }).then(() => toast('تم الحفظ ✅')).catch(err => { toast(errMsg(err), true); loadScreenCard(); });
+  }
   if (e.target.id === 'fud') { state.fu.days = Number(e.target.value); loadFollow(); }
   if (['bt', 'burg', 'bd'].includes(e.target.id) || e.target.name === 'bpres') updateFee();
   if (e.target.id === 'cswitch') rpc('switch_clinic', { p_clinic: e.target.value }).then(() => location.reload()).catch(err => toast(errMsg(err), true));
