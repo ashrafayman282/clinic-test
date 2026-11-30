@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>شاشة الانتظار</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(135deg,#f8d7e6,#e6d9f2);color:#3a2c45;display:flex;flex-direction:column;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:2vh 3vw;font-size:3.2vh;font-weight:700;color:#6b4a8c}
+#status{padding:1vh 2vw;border-radius:99px;font-size:2.6vh;color:#fff;background:#7d6e88}
+#status.on{background:#2e9e6b}#status.off{background:#d64545}
+main{flex:1;display:grid;grid-template-columns:1.1fr 1fr;gap:3vw;padding:2vh 3vw 4vh}
+.card{background:#fff;border-radius:3vh;box-shadow:0 1vh 4vh rgba(107,74,140,.15);padding:3vh 3vw;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.lbl{font-size:4vh;color:#7d6e88;margin-bottom:2vh}
+#cur{font-size:32vh;line-height:1;font-weight:800;color:#8e6bb0}
+#cur.u{color:#c0392b}
+.sub{font-size:3vh;color:#7d6e88;margin-top:2vh}
+#next{display:flex;flex-wrap:wrap;gap:2vh 2vw;justify-content:center}
+.chip{min-width:14vh;height:14vh;border-radius:50%;background:#f8d7e6;color:#6b4a8c;font-size:7vh;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 2vh}
+.chip.first{background:#8e6bb0;color:#fff}
+.chip.u{background:#fde3e0;color:#c0392b}
+#err{position:fixed;bottom:1vh;left:1vw;font-size:2vh;color:#d64545}
+@media (max-width:800px){main{grid-template-columns:1fr}#cur{font-size:22vh}}
+</style>
+</head>
+<body>
+<header><div id="clinic">العيادة</div><div id="status">...</div></header>
+<main>
+  <div class="card"><div class="lbl">الدور الحالي</div><div id="cur">-</div><div class="sub" id="curSub"></div></div>
+  <div class="card"><div class="lbl">الأدوار القادمة</div><div id="next"></div><div class="sub" id="wait"></div></div>
+</main>
+<div id="err"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+const key = location.hash.replace('#', '').trim();
+const sb = supabase.createClient(APP_CONFIG.SUPABASE_URL, APP_CONFIG.SUPABASE_ANON_KEY, { auth: { persistSession: false } });
+const $ = (id) => document.getElementById(id);
+async function tick() {
+  try {
+    const { data, error } = await sb.rpc('screen_state', { p_key: key });
+    if (error) throw error;
+    $('err').textContent = '';
+    $('clinic').textContent = data.clinic || 'العيادة';
+    const st = $('status');
+    st.className = data.day_ended ? 'off' : data.doctor_present ? 'on' : '';
+    st.textContent = data.day_ended ? 'انتهى العمل لهذا اليوم' : data.doctor_present ? 'الدكتورة موجودة' : 'الدكتورة لم تصل بعد';
+    const cur = $('cur');
+    cur.className = data.current_urgent ? 'u' : '';
+    cur.textContent = data.has_current ? (data.current_urgent ? '🚨' : data.current) : '-';
+    $('curSub').textContent = data.has_current ? (data.current_urgent ? 'كشف مستعجل' : 'داخل الكشف الآن') : 'لا يوجد كشف جارٍ الآن';
+    $('next').innerHTML = data.next.length ? data.next.map((x, i) => `<div class="chip ${i === 0 ? 'first' : ''} ${x.u ? 'u' : ''}">${x.u ? '🚨' : x.n}</div>`).join('') : '<div class="sub">لا توجد مريضات منتظرات</div>';
+    $('wait').textContent = data.waiting ? `عدد المنتظرات: ${data.waiting}` : '';
+  } catch (e) { $('err').textContent = 'جارٍ إعادة الاتصال...'; }
+}
+tick(); setInterval(tick, 4000);
+</script>
+</body>
+</html>
