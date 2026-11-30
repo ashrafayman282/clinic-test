@@ -323,7 +323,7 @@ function paintToday() {
   const segBtn = (k, label, n) => `<button data-act="sec" data-s="${k}" class="${state.sec === k ? 'on' : ''}" style="--c:${k === 'remaining' ? '#8e6bb0' : k === 'done' ? '#2e9e6b' : '#d64545'}"><b>${n}</b>${label}</button>`;
   $('main').innerHTML = head('today', dayName(d) + ' ' + fmtDate(d)) + `
     <div class="doc ${on ? 'on' : 'off'}"><strong>${on ? '🟢 الدكتورة وصلت العيادة' : (dayEnded ? '✅ انتهى العمل اليوم' : '🔴 الدكتورة لم تصل بعد')}</strong></div>
-    ${times ? `<p class="muted" style="margin-top:-6px">${esc(times)}</p>` : ''}${adminBtns}${can('book') ? `<div class="row" style="margin-bottom:12px"><button class="b sec" data-act="order">🗂 ترتيب اليوم وإرسال الروابط</button></div>` : ''}
+    ${times ? `<p class="muted" style="margin-top:-6px">${esc(times)}</p>` : ''}${adminBtns}${can('book') ? `<div class="row" style="margin-bottom:14px"><button class="b" data-act="order" style="width:100%;min-height:56px;font-size:18px;font-weight:700;color:#fff;background:linear-gradient(135deg,#8e6bb0,#d9559a);border:0;border-radius:14px;box-shadow:0 6px 16px rgba(142,107,176,.45)">🗂 ترتيب الأدوار</button></div>` : ''}
     <div class="field"><label>اختيار يوم آخر</label><input type="date" id="dayPick" value="${d}"></div>
     <div class="cur"><div><b>${qs.current_urgent ? '🚨' : (qs.current ?? '-')}</b><span class="muted">الدور الحالي</span></div>
       <div><b>${qs.next_urgent ? '🚨' : (qs.next ?? '-')}</b><span class="muted">الدور التالي</span></div>
@@ -500,9 +500,9 @@ async function loadDayVisits() {
 }
 async function openOrder() {
   await loadDayVisits(); const L = ordList();
-  sheet(`<h2>ترتيب اليوم · ${fmtDate(state.date)}</h2>
-    <p class="muted">رتّبي الحجوزات بالأسهم حسب الجدول. الأرقام بتتغير تلقائيًا مع الترتيب. بعد ما تخلصي اضغطي "إرسال الروابط".</p>
-    <div class="row" style="margin-bottom:10px"><button class="b sec" data-act="sortt">⏱ رتّب حسب الوقت المطلوب</button><button class="b ok" data-act="bulk">📨 إرسال الروابط للجميع</button></div>
+  sheet(`<h2>ترتيب الأدوار · ${fmtDate(state.date)}</h2>
+    <p class="muted">رتّبي الحجوزات بالأسهم حسب الجدول. الأرقام بتتغير تلقائيًا مع الترتيب.</p>
+    <div class="row" style="margin-bottom:10px"><button class="b sec" data-act="sortt">⏱ رتّب حسب الوقت المطلوب</button></div>
     ${L.length ? L.map((v, i) => `<div class="card" style="display:flex;align-items:center;gap:8px;padding:8px"><div class="qn" style="margin:0">${v.queue_no}</div>
       <div style="flex:1"><b>${esc(v.patients.full_name)}</b><div class="muted">${v.requested_time ? '🕐 ' + fmtRT(v.requested_time) : 'بدون وقت مطلوب'}${v.late ? ' · ⏰ متأخر' : ''}</div></div>
       <button class="b sec" data-act="mv" data-id="${v.id}" data-dir="-1" ${i === 0 ? 'disabled' : ''}>⬆️</button><button class="b sec" data-act="mv" data-id="${v.id}" data-dir="1" ${i === L.length - 1 ? 'disabled' : ''}>⬇️</button></div>`).join('') : '<p class="muted">لا توجد حجوزات منتظرة في هذا اليوم</p>'}
