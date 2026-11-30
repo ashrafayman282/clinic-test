@@ -263,7 +263,7 @@ function visitCard(v) {
   const post = can('postpone') && !v.is_urgent ? `<button class="b warn" data-act="postpone" data-id="${v.id}">تأجيل لموعد آخر</button>` : '';
   const cancel = C ? st('cancelled', 'إلغاء', 'danger') : '';
   let btns = '';
-  if (v.status === 'waiting')     btns += (can('queue_arrive') && isToday ? st('arrived', 'تسجيل الحضور', 'ok') : '') + (can('queue_skip') ? st('skipped', 'تخطي', 'sec') : '') + post + cancel;
+  if (v.status === 'waiting')     btns += (can('queue_arrive') && isToday ? st('arrived', 'حضرت', 'ok') : '') + (can('queue_skip') ? st('skipped', 'تخطي', 'sec') : '') + post + cancel;
   if (v.status === 'arrived')     btns += (can('queue_start_finish') && isToday ? st('in_progress', 'بدء الكشف', 'ok') : '') + (can('queue_skip') ? st('skipped', 'تخطي', 'sec') : '') + post + cancel;
   if (v.status === 'in_progress') btns += can('queue_start_finish') ? st('finished', 'إنهاء الكشف', 'ok') : '';
   if (v.status === 'skipped')     btns += (can('queue_restore') ? st('waiting', 'إعادة للانتظار', 'sec') : '') + post + cancel;
@@ -347,7 +347,15 @@ function paintToday() {
 
 // ---------- الحجز ----------
 const feeFor = (type, urgent) => { const st = state.settings || {}; return Number(urgent ? st.urgent_fee : type === 'exam' ? st.exam_fee : st.consult_fee) || 0; };
+function updPres() {
+  const f = $('bpres_f'); if (!f || !$('bd')) return;
+  const urg = !!($('burg') && $('burg').checked), today = $('bd').value === todayStr();
+  const now = document.querySelector('input[name=bpres][value=now]'), later = document.querySelector('input[name=bpres][value=later]');
+  f.classList.toggle('hidden', urg); now.disabled = !today; if (!today) later.checked = true;
+  $('brtw').classList.toggle('hidden', !later.checked); $('brt').required = !urg && later.checked;
+}
 function updateFee() {
+  updPres();
   const el = $('bfee'); if (!el) return;
   const urgent = !!($('burg') && $('burg').checked);
   if ($('bd')) { if (urgent) $('bd').value = todayStr(); $('bd').disabled = urgent; }
@@ -374,7 +382,10 @@ function renderBook() {
     <div class="field"><label>تم استلام الحجز</label><select id="bsrc"><option value="in_person">من داخل المركز</option><option value="phone">اتصال هاتفي</option></select></div>
     <div class="card" style="background:#faf3fc;margin-bottom:12px">القيمة: <b id="bfee" style="font-size:20px;color:var(--dark)"></b>
       ${can('edit_fee') ? `<div class="field" style="margin:8px 0 0"><label>سعر مختلف (اختياري)</label><input id="bfo" type="number" min="0" step="1" inputmode="numeric"></div>` : ''}</div>
-    <div class="field"><label>الوقت المطلوب (اختياري)</label><input type="time" id="brt"><div class="muted">يُكتب للتنظيم فقط، والدور يُرتَّب لاحقًا من شاشة "ترتيب اليوم".</div></div>
+    <div class="field" id="bpres_f"><label>حالة المريضة</label>
+      <label style="display:flex;align-items:center;gap:10px;padding:12px;border:2px solid #2e9e6b;border-radius:12px;margin-bottom:8px;font-weight:700"><input type="radio" name="bpres" value="now" checked style="width:24px;min-height:24px"> ✅ منتظرة (حاضرة الآن في العيادة)</label>
+      <label style="display:flex;align-items:center;gap:10px;padding:12px;border:2px solid #c98a12;border-radius:12px;font-weight:700"><input type="radio" name="bpres" value="later" style="width:24px;min-height:24px"> 🕐 لها ميعاد (لم تحضر بعد)</label>
+      <div id="brtw" class="hidden" style="margin-top:8px"><label>الوقت المطلوب</label><input type="time" id="brt"><div class="muted">تظل في قائمة "لم تحضر بعد" حتى الضغط على "حضرت"، وبعدها تدخل الطابور بالترتيب.</div></div></div>
     <div class="field"><label>ملاحظات إدارية (اختياري)</label><textarea id="bnotes" rows="2"></textarea></div>
     <button class="btn" id="bsubmit" style="background:#2e9e6b">تسجيل الحجز</button></form></div>`;
   updateFee();
@@ -500,12 +511,14 @@ async function loadDayVisits() {
 }
 async function openOrder() {
   await loadDayVisits(); const L = ordList();
+  const row = (v, i, A) => `<div class="card" style="display:flex;align-items:center;gap:8px;padding:8px"><div class="qn" style="margin:0">${v.queue_no}</div>
+      <div style="flex:1"><b>${esc(v.patients.full_name)}</b><div class="muted">${v.requested_time ? '🕐 ' + fmtRT(v.requested_time) : 'بدون وقت مطلوب'}${v.late ? ' · ⏰ متأخر' : ''}</div></div>
+      <button class="b sec" data-act="mv" data-id="${v.id}" data-dir="-1" ${i === 0 ? 'disabled' : ''}>⬆️</button><button class="b sec" data-act="mv" data-id="${v.id}" data-dir="1" ${i === A.length - 1 ? 'disabled' : ''}>⬇️</button></div>`;
+  const sec = (t, A) => `<h3 style="margin:12px 0 6px">${t} <span class="muted">(${A.length})</span></h3>` + (A.length ? A.map((v, i) => row(v, i, A)).join('') : '<p class="muted">لا يوجد</p>');
   sheet(`<h2>ترتيب الأدوار · ${fmtDate(state.date)}</h2>
     <p class="muted">رتّبي الحجوزات بالأسهم حسب الجدول. الأرقام بتتغير تلقائيًا مع الترتيب.</p>
     <div class="row" style="margin-bottom:10px"><button class="b sec" data-act="sortt">⏱ رتّب حسب الوقت المطلوب</button></div>
-    ${L.length ? L.map((v, i) => `<div class="card" style="display:flex;align-items:center;gap:8px;padding:8px"><div class="qn" style="margin:0">${v.queue_no}</div>
-      <div style="flex:1"><b>${esc(v.patients.full_name)}</b><div class="muted">${v.requested_time ? '🕐 ' + fmtRT(v.requested_time) : 'بدون وقت مطلوب'}${v.late ? ' · ⏰ متأخر' : ''}</div></div>
-      <button class="b sec" data-act="mv" data-id="${v.id}" data-dir="-1" ${i === 0 ? 'disabled' : ''}>⬆️</button><button class="b sec" data-act="mv" data-id="${v.id}" data-dir="1" ${i === L.length - 1 ? 'disabled' : ''}>⬇️</button></div>`).join('') : '<p class="muted">لا توجد حجوزات منتظرة في هذا اليوم</p>'}
+    ${L.length ? sec('✅ منتظرات (حاضرات)', L.filter(v => v.status === 'arrived')) + sec('🕐 لم تحضر بعد', L.filter(v => v.status !== 'arrived')) : '<p class="muted">لا توجد حجوزات منتظرة في هذا اليوم</p>'}
     <button class="btn sec" data-act="close" style="margin-top:10px">إغلاق</button>`);
 }
 const bulkMsg = (v) => `أهلًا ${v.patients.full_name}، تم تأكيد حجزك يوم ${fmtDate(v.visit_date)}.${v.requested_time ? ' الموعد التقريبي ' + fmtRT(v.requested_time) + '.' : ''} رقم دورك: ${v.queue_no}. لمتابعة دورك: ${trackUrl(v)}`;
@@ -1033,7 +1046,7 @@ document.addEventListener('input', (e) => {
 document.addEventListener('change', (e) => {
   if (e.target.id === 'dayPick' && e.target.value) { state.date = e.target.value; renderToday(); }
   if (e.target.id === 'fud') { state.fu.days = Number(e.target.value); loadFollow(); }
-  if (['bt', 'burg', 'bd'].includes(e.target.id)) updateFee();
+  if (['bt', 'burg', 'bd'].includes(e.target.id) || e.target.name === 'bpres') updateFee();
   if (e.target.id === 'cswitch') rpc('switch_clinic', { p_clinic: e.target.value }).then(() => location.reload()).catch(err => toast(errMsg(err), true));
   if (e.target.id === 'epreg') rpc('set_pregnancy', { p_patient_id: e.target.dataset.pid, p_status: e.target.value }).then(() => toast('تم تحديث حالة الحمل ✅')).catch(err => toast(errMsg(err), true));
 });
@@ -1049,9 +1062,12 @@ document.addEventListener('submit', async (e) => {
       const v = await rpc('create_visit', { p_patient_id: p ? p.id : null, p_full_name: p ? null : name, p_phone: p ? null : $('bp').value, p_phone2: p ? null : ($('bp2').value || null),
         p_visit_date: urgent ? todayStr() : $('bd').value, p_visit_type: $('bt').value, p_fee: ov, p_notes: $('bnotes').value || null,
         p_pregnancy: $('bpreg').value, p_urgent: urgent, p_source: $('bsrc').value });
-      if ($('brt') && $('brt').value && !urgent) { try { await rpc('set_requested_time', { p_visit_id: v.id, p_time: $('brt').value }); } catch (e2) { toast(errMsg(e2), true); } }
+      const later = !urgent && document.querySelector('input[name=bpres][value=later]').checked, rt = $('brt').value;
+      if (later && rt) { try { await rpc('set_requested_time', { p_visit_id: v.id, p_time: rt }); } catch (e2) { toast(errMsg(e2), true); } }
+      let presentNow = false;
+      if (!urgent && !later) { try { await rpc('set_visit_status', { p_visit_id: v.id, p_new: 'arrived' }); presentNow = true; } catch (e2) { toast(errMsg(e2), true); } }
       state.picked = null; renderBook();          // نموذج فارغ جاهز لحجز آخر
-      toast(urgent ? `🚨 تم تسجيل كشف مستعجل لـ ${name}` : `✅ تم حجز ${name} — رقم الدور ${v.queue_no} (${fmtDate(v.visit_date)})`);
+      toast(urgent ? `🚨 تم تسجيل كشف مستعجل لـ ${name}` : `✅ تم حجز ${name} — رقم الدور ${v.queue_no} (${presentNow ? 'منتظرة في العيادة' : 'لم تحضر بعد · ' + fmtRT(rt)})`);
     } else if (kind === 'pay') {
       await rpc('add_payment', { p_visit_id: f.dataset.id, p_amount: Number($('pamt').value), p_method: $('pmeth').value }); toast('تم تسجيل الدفعة'); await openPay(f.dataset.id);
     } else if (kind === 'fee') {
