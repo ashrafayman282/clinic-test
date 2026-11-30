@@ -134,8 +134,8 @@ const PAYM = { cash:'كاش', ewallet:'محفظة إلكترونية', instapay:
 const PAYS = { unpaid:'لم يُدفع', partial:'مدفوع جزئيًا', paid:'مدفوع بالكامل' };
 const PREG = { pregnant:'حامل', not_pregnant:'لا يوجد حمل', unknown:'لم يتحدد حتى الآن' };
 const DAYS = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-const TABS = { today:['📋','اليوم','#8e6bb0'], book:['➕','حجز جديد','#2e9e6b'], patients:['👩','المريضات','#2b6cb0'], followup:['📞','المتابعة','#0f8b8d'], admin:['⚙️','الإدارة','#4a5568'], schedule:['📅','المواعيد','#c98a12'], accounts:['💰','الحسابات','#c2397a'], staff:['👥','الموظفون','#4a5568'], audit:['🧾','سجل العمليات','#4a5568'], settings:['💲','الأسعار','#4a5568'], clinics:['🏥','العيادات','#4a5568'], reviews:['⭐','التقييمات','#c98a12'] };
-const SUB = ['schedule', 'accounts', 'staff', 'audit', 'settings', 'clinics', 'reviews'];
+const TABS = { today:['📋','اليوم','#8e6bb0'], book:['➕','حجز جديد','#2e9e6b'], patients:['👩','المريضات','#2b6cb0'], followup:['📞','المتابعة','#0f8b8d'], admin:['⚙️','الإدارة','#4a5568'], schedule:['📅','المواعيد','#c98a12'], accounts:['💰','الحسابات','#c2397a'], staff:['👥','الموظفون','#4a5568'], audit:['🧾','سجل العمليات','#4a5568'], settings:['💲','الأسعار','#4a5568'], clinics:['🏥','العيادات','#4a5568'], reviews:['⭐','التقييمات','#c98a12'], screenset:['📺','شاشة الانتظار','#8e6bb0'] };
+const SUB = ['schedule', 'accounts', 'staff', 'audit', 'settings', 'clinics', 'reviews', 'screenset'];
 const money = (n) => Number(n || 0).toLocaleString('en-US') + ' ج';
 const todayStr = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
 const fmtDate = (d) => { if (!d) return ''; const [y,m,dd] = String(d).split('-'); return dd + '/' + m + '/' + y; };
@@ -218,14 +218,14 @@ function renderNav() {
   $('nav').innerHTML = navKeys().map(k => `<button data-tab="${k}" style="--c:${TABS[k][2]}" class="${cur === k ? 'on' : ''}"><i>${TABS[k][0]}</i>${TABS[k][1]}${(k === 'admin' || k === 'reviews') && state.unread > 0 ? `<span class="nbadge">${state.unread}</span>` : ''}</button>`).join('');
 }
 function go(tab) {
-  if (['admin', 'schedule', 'accounts', 'staff', 'audit', 'settings', 'clinics'].includes(tab) && !isAdmin()) tab = 'today';
+  if (['admin', 'schedule', 'accounts', 'staff', 'audit', 'settings', 'clinics', 'screenset'].includes(tab) && !isAdmin()) tab = 'today';
   if (tab === 'clinics' && !state.ctx.is_owner) tab = 'today';
   if (tab === 'reviews' && !can('view_reviews')) tab = 'today';
   if (tab === 'book' && !can('book')) tab = 'today';
   if (tab === 'patients' && !(can('view_history') || can('edit_patients'))) tab = 'today';
   if (tab === 'followup' && !canFollow()) tab = 'today';
   state.tab = tab; renderNav(); window.scrollTo(0, 0);
-  ({ today: renderToday, book: renderBook, patients: renderPatients, followup: renderFollow, admin: renderAdmin, schedule: renderSchedule, accounts: renderAccounts, staff: renderStaff, audit: renderAudit, settings: renderSettings, clinics: renderClinics, reviews: renderReviews })[tab]();
+  ({ today: renderToday, book: renderBook, patients: renderPatients, followup: renderFollow, admin: renderAdmin, schedule: renderSchedule, accounts: renderAccounts, staff: renderStaff, audit: renderAudit, settings: renderSettings, clinics: renderClinics, reviews: renderReviews, screenset: renderScreenSet })[tab]();
 }
 
 // ---------- التحديث المباشر ----------
@@ -677,8 +677,7 @@ async function renderAdmin() {
   const un = state.unread;
   const item = (t) => `<button class="card" data-tab="${t}" style="width:100%;text-align:right;font:inherit;cursor:pointer;display:flex;align-items:center;gap:12px;border-right:6px solid ${TABS[t][2]}"><span style="font-size:30px">${TABS[t][0]}</span><b style="font-size:18px">${TABS[t][1]}</b>${t === 'reviews' && un > 0 ? `<span class="nbadge" style="position:static;margin-right:auto">${un}</span>` : ''}</button>`;
   const alertBox = un > 0 ? `<button class="card" data-tab="reviews" style="width:100%;text-align:right;font:inherit;cursor:pointer;background:#fffaf0;border:2px solid #e0a800;margin-bottom:12px">🔔 <b>تنبيه: ${un} تقييم جديد من المريضات</b><br><span class="muted">اضغطي لمشاهدة التقييمات</span></button>` : '';
-  $('main').innerHTML = head('admin') + alertBox + '<div class="card" id="scrcard" style="border:2px solid #8e6bb0"><h3>📺 شاشة الانتظار</h3><p class="muted">جارٍ التحميل...</p></div>' + (showBk ? `<h3>النسخ الاحتياطي (Google Drive)</h3><div style="margin-bottom:14px">${bkHtml}</div>` : '') + SUB.filter(t => t !== 'clinics' || state.ctx.is_owner).map(item).join('');
-  loadScreenCard();
+  $('main').innerHTML = head('admin') + alertBox + (showBk ? `<h3>النسخ الاحتياطي (Google Drive)</h3><div style="margin-bottom:14px">${bkHtml}</div>` : '') + SUB.filter(t => t !== 'clinics' || state.ctx.is_owner).map(item).join('');
 }
 
 // ---------- الموظفون ----------
@@ -850,7 +849,10 @@ function renderSettings() {
       <div class="field"><label>سعر الكشف (جنيه)</label><input id="sx" type="number" min="0" step="1" value="${st.exam_fee}" inputmode="numeric"></div>
       <div class="field"><label>سعر الاستشارة (جنيه)</label><input id="sc" type="number" min="0" step="1" value="${st.consult_fee}" inputmode="numeric"></div>
       <div class="field"><label>سعر الكشف المستعجل (جنيه)</label><input id="su" type="number" min="0" step="1" value="${st.urgent_fee}" inputmode="numeric"></div>
-      <button class="btn" style="background:#4a5568">حفظ الأسعار</button></form></div><div class="card" id="scrcard"><h3>📺 شاشة الانتظار</h3><p class="muted">جارٍ التحميل...</p></div>`;
+      <button class="btn" style="background:#4a5568">حفظ الأسعار</button></form></div>`;
+}
+function renderScreenSet() {
+  $('main').innerHTML = head('screenset') + '<div class="card" id="scrcard"><p class="muted">جارٍ التحميل...</p></div>';
   loadScreenCard();
 }
 const SCR_BOXES = [['current', 'الدور الحالي'], ['next', 'الدور التالي'], ['present', 'عدد الحاضرات'], ['absent', 'عدد من لم يحضرن بعد'], ['late', 'المتأخرات وأرقامهن']];
@@ -859,14 +861,13 @@ async function loadScreenCard() {
   const box = $('scrcard'); if (!box) return;
   try {
     state.scr = await rpc('get_screen_settings'); const c = state.scr.settings;
-    box.innerHTML = `<h3>📺 شاشة الانتظار</h3>
-      <p class="muted">رابط الشاشة للتليفزيون. أرقام فقط بدون أسماء.</p>
+    box.innerHTML = `<p class="muted">رابط الشاشة للتليفزيون. أرقام فقط بدون أسماء.</p>
       <div class="card" style="background:#faf3fc;word-break:break-all;direction:ltr;text-align:left;font-size:14px">${esc(scrUrl())}</div>
       <div class="row" style="margin-bottom:10px"><button class="b ok" data-act="scropen">فتح الشاشة</button><button class="b sec" data-act="scrcopy">نسخ الرابط</button><button class="b danger" data-act="scrregen">تغيير الرابط</button></div>
       <h3 style="margin-top:12px">الخانات المعروضة</h3>
       ${SCR_BOXES.map(([k, l]) => `<label style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:12px;margin-bottom:8px"><input type="checkbox" data-scr="${k}" ${c[k] !== false ? 'checked' : ''} style="width:24px;min-height:24px"> <b>${l}</b></label>`).join('')}
       <p class="muted">الخانة المخفية تختفي من الشاشة والباقي يكبر ليملأ المكان.</p>`;
-  } catch (e) { box.innerHTML = `<h3>📺 شاشة الانتظار</h3><div class="error">${esc(errMsg(e))}</div>`; }
+  } catch (e) { box.innerHTML = `<div class="error">${esc(errMsg(e))}</div>`; }
 }
 
 // ---------- العيادات (لصاحب النظام فقط) ----------
