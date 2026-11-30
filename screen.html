@@ -28,13 +28,13 @@ main{flex:1;display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:1.4
 .cardCur.u{background:linear-gradient(160deg,#d86a5c,#b53a2d)}
 #nxt{font-size:17vh;color:#8e6bb0}
 .chips{display:flex;flex-wrap:wrap;gap:1.2vh 1vw;justify-content:center}
-.chip{min-width:9vh;height:9vh;border-radius:50%;background:#f8d7e6;color:#6b4a8c;font-size:4.6vh;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 1.5vh}
+.chip{min-width:6.5vh;height:6.5vh;border-radius:50%;background:#f8d7e6;color:#6b4a8c;font-size:3.4vh;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 1.5vh}
 .chip.late{background:#fff0d6;color:#b87400;border:.5vh solid #e9a93a}
 .chip.u{background:#fde3e0;color:#c0392b}
 .chip.here{box-shadow:0 0 0 .5vh #2e9e6b}
 .row{display:grid;grid-template-columns:1fr 1.3fr;gap:2.5vh 2.5vw}
 .stat .num{font-size:11vh;font-weight:900;color:#2e9e6b;line-height:1}
-.stat.l .num{color:#b87400}
+.stat.l .num{color:#b87400}.stat.a .num{color:#3b82c4}.stat .lbl{font-size:2.8vh;text-align:center}.stat .num{font-size:9vh}
 .legend{font-size:2.2vh;color:#7d6e88;margin-top:1vh}
 .none{font-size:3vh;color:#a99bb3}
 #err{position:fixed;bottom:.5vh;left:1vw;font-size:2vh;color:#d64545}
@@ -46,8 +46,9 @@ main{flex:1;display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:1.4
 <main>
   <div class="card cardCur" id="curCard"><div class="lbl">الدور الحالي</div><div class="big" id="cur">-</div><div class="sub" id="curSub"></div></div>
   <div class="card"><div class="lbl">⏭ الدور التالي</div><div class="big" id="nxt">-</div></div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:2.5vh 2.5vw;min-height:0">
-    <div class="card stat"><div class="lbl">🟢 الموجودات في العيادة</div><div class="num" id="present">0</div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:2vh 1.5vw;min-height:0">
+    <div class="card stat"><div class="lbl">🟢 حاضرات</div><div class="num" id="present">0</div></div>
+    <div class="card stat a"><div class="lbl">🕐 لم يحضرن بعد</div><div class="num" id="absentN">0</div></div>
     <div class="card stat l"><div class="lbl">⏰ المتأخرات</div><div class="num" id="lateN">0</div><div class="chips" id="lateList" style="margin-top:1vh"></div></div>
   </div>
 </main>
@@ -73,7 +74,7 @@ async function tick() {
     $('curSub').textContent = data.has_current ? (data.current_urgent ? 'كشف مستعجل' : 'داخل الكشف الآن') : 'لا يوجد كشف جارٍ الآن';
     const nx = data.next || [];
     $('nxt').textContent = nx.length ? lab(nx[0]) : '-';
-    $('present').textContent = data.present;
+    $('present').textContent = data.present; $('absentN').textContent = data.absent || 0;
     $('lateN').textContent = (data.late || []).length;
     $('lateList').innerHTML = (data.late || []).length ? data.late.map(n => `<div class="chip late">${n}</div>`).join('') : '<div class="none">لا يوجد</div>';
   } catch (e) { $('err').textContent = 'جارٍ إعادة الاتصال...'; }
