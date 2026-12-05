@@ -137,7 +137,9 @@ const DAYS = ['الأحد','الإثنين','الثلاثاء','الأربعاء
 const TABS = { today:['📋','اليوم','#8e6bb0'], book:['➕','حجز جديد','#2e9e6b'], patients:['👩','المريضات','#2b6cb0'], followup:['📞','المتابعة','#0f8b8d'], admin:['⚙️','الإدارة','#4a5568'], schedule:['📅','المواعيد','#c98a12'], accounts:['💰','الحسابات','#c2397a'], staff:['👥','الموظفون','#4a5568'], audit:['🧾','سجل العمليات','#4a5568'], settings:['💲','الأسعار','#4a5568'], clinics:['🏥','العيادات','#4a5568'], reviews:['⭐','التقييمات','#c98a12'], screenset:['📺','شاشة الانتظار','#8e6bb0'] };
 const SUB = ['schedule', 'accounts', 'staff', 'audit', 'settings', 'clinics', 'reviews', 'screenset'];
 const money = (n) => Number(n || 0).toLocaleString('en-US') + ' ج';
-const todayStr = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
+const cairoDate = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
+let CDAY = null; // يوم العيادة من السيرفر: بيفضل مفتوح بعد 12 لحد ما الدكتورة تنهي العمل
+const todayStr = () => CDAY || cairoDate();
 const fmtDate = (d) => { if (!d) return ''; const [y,m,dd] = String(d).split('-'); return dd + '/' + m + '/' + y; };
 const fmtTime = (t) => t ? new Date(t).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', dateStyle: 'short', timeStyle: 'short' }) : '';
 const dayName = (d) => DAYS[new Date(d + 'T12:00:00Z').getUTCDay()];
@@ -284,10 +286,12 @@ function visitCard(v) {
     ${v.admin_notes ? `<div class="muted">📝 ${esc(v.admin_notes)}</div>` : ''}
     <div class="row">${btns}</div></div></div>`;
 }
+async function syncDay() { try { const nd = await rpc('clinic_today'); if (nd && nd !== CDAY) { const old = CDAY || cairoDate(); CDAY = nd; if (state.date === old) state.date = nd; } } catch (e) { } }
 async function renderToday(silent) {
   const main = $('main');
   if (!silent) main.innerHTML = head('today') + '<p class="muted">جارٍ التحميل...</p>';
   try {
+    await syncDay();
     const d = state.date;
     const [vis, sum, qs, doc] = await Promise.all([
       q(sb.from('visits').select('*, patients(full_name, phone, patient_no)').eq('visit_date', d).order('sort_key')),
