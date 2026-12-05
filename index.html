@@ -543,14 +543,14 @@ function openVMenu(id) {
   const ok = ['waiting', 'arrived', 'skipped'].includes(v.status);
   const item = (act, label) => `<button class="btn sec" data-act="${act}" data-id="${id}" style="margin-bottom:8px;text-align:right">${label}</button>`;
   sheet(`<h2>${esc(v.patients.full_name)}</h2><p class="muted">${TYPE[v.visit_type]} · حجز ${v.booking_no}</p>
-    ${can('book') && !v.is_urgent && ok && !isPost(v) ? item('edtime', '🕐 تعديل الموعد (صباحًا / مساءً)') + item('edtype', '🔁 تغيير كشف / استشارة') : ''}
+    ${can('book') && !v.is_urgent && ok && !isPost(v) ? item('edtime', '🕐 تعديل التوقيت') + item('edtype', '🔁 تغيير كشف / استشارة') : ''}
     ${can('postpone') && !v.is_urgent && ok ? item('postpone', '📅 تأجيل لموعد آخر') : ''}
     <button class="btn sec" data-act="close" style="margin-top:4px">إغلاق</button>`);
 }
 function openEdTime(id) {
   const v = state.visits.find(x => x.id === id); if (!v) return;
   const cur = v.requested_time ? String(v.requested_time).split(':').map((p, i) => i ? p.padStart(2, '0') : p.padStart(2, '0')).join(':') : '';
-  sheet(`<h2>🕐 تعديل موعد ${esc(v.patients.full_name)}</h2>
+  sheet(`<h2>🕐 تعديل التوقيت: ${esc(v.patients.full_name)}</h2>
     <p class="muted">الموعد الحالي: ${v.requested_time ? fmtRT(v.requested_time) : 'بدون وقت'}. اختاري الوقت الصحيح (صباحًا أو مساءً) ثم احفظي. رقم الدور لا يتغير.</p>
     <form data-form="edtime" data-id="${id}"><div class="field"><label>الوقت المطلوب</label><input type="time" id="edt" value="${cur}"></div>
     <button class="btn">حفظ الموعد</button></form>
