@@ -260,7 +260,10 @@ function visitCard(v) {
   const isToday = state.date === todayStr();
   const Q = can('manage_queue'), C = can('cancel_visits');
   const st = (to, label, cls) => `<button class="b ${cls || ''}" data-act="status" data-id="${v.id}" data-to="${to}">${label}</button>`;
-  const post = can('postpone') && !v.is_urgent ? `<button class="b warn" data-act="postpone" data-id="${v.id}">تأجيل لموعد آخر</button>` : '';
+  const post = '';
+  const canPost = can('postpone') && !v.is_urgent && ['waiting', 'arrived', 'skipped'].includes(v.status);
+  const canEd = can('book') && !v.is_urgent && ['waiting', 'arrived', 'skipped'].includes(v.status) && !isPost(v);
+  const menuBtn = (canPost || canEd) ? `<button class="b sec vmenu" data-act="vmenu" data-id="${v.id}" aria-label="المزيد" style="min-width:40px;font-size:20px;line-height:1;padding:4px 10px">⋮</button>` : '';
   const cancel = C ? st('cancelled', 'إلغاء', 'danger') : '';
   let btns = '';
   if (v.status === 'waiting')     btns += (can('queue_arrive') && isToday ? st('arrived', 'حضرت', 'ok') : '') + (can('queue_skip') ? st('skipped', 'تخطي', 'sec') : '') + post + cancel;
@@ -268,13 +271,12 @@ function visitCard(v) {
   if (v.status === 'in_progress') btns += can('queue_start_finish') ? st('finished', 'إنهاء الكشف', 'ok') : '';
   if (v.status === 'skipped')     btns += (can('queue_restore') ? st('waiting', 'إعادة للانتظار', 'sec') : '') + post + cancel;
   if (v.status === 'cancelled' && !v.postponed_to) btns += can('queue_restore') ? st('waiting', 'إعادة للانتظار', 'sec') : '';
-  if (can('book') && !v.is_urgent && ['waiting', 'arrived', 'skipped'].includes(v.status) && !isPost(v)) btns += `<button class="b sec" data-act="edtime" data-id="${v.id}">🕐 تعديل الموعد</button><button class="b sec" data-act="edtype" data-id="${v.id}">🔁 كشف/استشارة</button>`;
   if (showMoney) btns += `<button class="b sec" data-act="pay" data-id="${v.id}">الحساب</button>`;
   if (!v.link_closed_at && can('send_link')) btns += `<button class="b sec" data-act="copylink" data-id="${v.id}">🔗 نسخ الرابط</button>`;
   if (can('send_link')) btns += `<button class="b sec" data-act="wa" data-id="${v.id}">واتساب</button>`;
   const stChip = isPost(v) ? `<span class="chip postponed">مؤجل إلى ${fmtDate(v.postponed_to_date)}</span>` : `<span class="chip ${v.status}">${STATUS[v.status]}</span>`;
   return `<div class="card visit ${v.is_urgent ? 'urgent' : ''}"><div class="qn ${v.is_urgent ? 'u' : ''}">${v.is_urgent ? '🚨' : qn(v.queue_no)}</div><div class="vbody">
-    <div class="vname" ${can('view_history') || can('edit_patients') ? `data-act="profile" data-pid="${v.patient_id}" style="cursor:pointer"` : ''}>${esc(p.full_name)}</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div class="vname" ${can('view_history') || can('edit_patients') ? `data-act="profile" data-pid="${v.patient_id}" style="cursor:pointer"` : ''}>${esc(p.full_name)}</div>${menuBtn}</div>
     <div class="muted">${TYPE[v.visit_type]} · حجز ${v.booking_no} · ${esc(p.phone)} · ${v.booking_source === 'phone' ? '📞 هاتفي' : '🏥 بالمركز'}</div>
     <div style="margin:4px 0">${stChip} ${v.is_urgent ? '<span class="chip urg">🚨 كشف مستعجل</span> ' : ''}${v.late ? '<span class="chip late">⏰ متأخر</span> ' : ''}${v.requested_time ? `<span class="chip">🕐 ${fmtRT(v.requested_time)}</span> ` : ''}${showMoney ? `<span class="chip ${a.pay_status}">${PAYS[a.pay_status]}</span>` : ''} <span class="chip preg">🤰 ${PREG[v.pregnancy_status] || ''}</span></div>
     ${v.postponed_from_date ? `<div class="muted">↪ مؤجل من ${fmtDate(v.postponed_from_date)}</div>` : ''}
@@ -535,6 +537,15 @@ async function openBulk(keep) {
       <button class="b ${sent[v.id] ? 'ok' : 'sec'}" data-act="bulkwa" data-id="${v.id}">${sent[v.id] ? '✔️ تم' : 'إرسال'}</button></div>`).join('') || '<p class="muted">لا توجد حجوزات</p>'}
     <button class="btn sec" data-act="order" style="margin-top:10px">رجوع للترتيب</button>
     <button class="btn sec" data-act="close" style="margin-top:8px">إغلاق</button>`);
+}
+function openVMenu(id) {
+  const v = state.visits.find(x => x.id === id); if (!v) return;
+  const ok = ['waiting', 'arrived', 'skipped'].includes(v.status);
+  const item = (act, label) => `<button class="btn sec" data-act="${act}" data-id="${id}" style="margin-bottom:8px;text-align:right">${label}</button>`;
+  sheet(`<h2>${esc(v.patients.full_name)}</h2><p class="muted">${TYPE[v.visit_type]} · حجز ${v.booking_no}</p>
+    ${can('book') && !v.is_urgent && ok && !isPost(v) ? item('edtime', '🕐 تعديل الموعد (صباحًا / مساءً)') + item('edtype', '🔁 تغيير كشف / استشارة') : ''}
+    ${can('postpone') && !v.is_urgent && ok ? item('postpone', '📅 تأجيل لموعد آخر') : ''}
+    <button class="btn sec" data-act="close" style="margin-top:4px">إغلاق</button>`);
 }
 function openEdTime(id) {
   const v = state.visits.find(x => x.id === id); if (!v) return;
@@ -987,6 +998,7 @@ document.addEventListener('click', async (e) => {
       await rpc('set_visit_status', { p_visit_id: id, p_new: to }); await renderToday(true);
     }
     else if (act === 'postpone') openPostpone(id);
+    else if (act === 'vmenu') openVMenu(id);
     else if (act === 'edtime') openEdTime(id);
     else if (act === 'edtype') openEdType(id);
     else if (act === 'callnext') await openCall();
