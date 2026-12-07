@@ -524,12 +524,9 @@ async function openOrder() {
       <div style="flex:1"><b>${esc(v.patients.full_name)}</b><div class="muted">${v.requested_time ? '🕐 ' + fmtRT(v.requested_time) : 'بدون وقت مطلوب'}${v.late ? ' · ⏰ متأخر' : ''} · ${v.status === 'arrived' ? '<span style="color:#2e9e6b;font-weight:700">✅ حاضرة</span>' : '<span style="color:#c98a12;font-weight:700">🕐 لم تحضر</span>'}</div></div>
       <button class="b sec" data-act="mv" data-id="${v.id}" data-dir="-1" ${i === 0 ? 'disabled' : ''}>⬆️</button><button class="b sec" data-act="mv" data-id="${v.id}" data-dir="1" ${i === A.length - 1 ? 'disabled' : ''}>⬇️</button></div>`;
   const sec = (t, A) => `<h3 style="margin:12px 0 6px">${t} <span class="muted">(${A.length})</span></h3>` + (A.length ? A.map((v, i) => row(v, i, A)).join('') : '<p class="muted">لا يوجد</p>');
-  const gap = L.some((v, i) => v.queue_no !== i + 1);
   sheet(`<h2>ترتيب الأدوار · ${fmtDate(state.date)}</h2>
     <p class="muted">رتّبي الحجوزات بالأسهم حسب الجدول. الأرقام بتتغير تلقائيًا مع الترتيب.</p>
-    ${gap ? '<p style="font-weight:700;color:#c98a12">⚠️ فيه أرقام مش متسلسلة في اليوم ده (حجز ملغي أو قديم واخد رقم). اضغطي «إعادة ترقيم اليوم» تحت.</p>' : ''}
     <div class="row" style="margin-bottom:10px"><button class="b sec" data-act="sortt">⏱ رتّب حسب الوقت المطلوب</button></div>
-    <div class="row" style="margin-bottom:10px"><button class="b sec" data-act="renum">🔄 إعادة ترقيم اليوم من جديد</button></div>
     ${L.length ? L.map((v, i) => row(v, i, L)).join('') : '<p class="muted">لا توجد حجوزات منتظرة في هذا اليوم</p>'}
     <button class="btn sec" data-act="close" style="margin-top:10px">إغلاق</button>`);
 }
@@ -1011,12 +1008,6 @@ document.addEventListener('click', async (e) => {
     }
     else if (act === 'postpone') openPostpone(id);
     else if (act === 'qdate') { const inp = $('ppd'); if (inp) { inp.value = el.dataset.d; sheetDirty = true; } }
-    else if (act === 'renum') {
-      if (!confirm('إعادة ترقيم اليوم من 1 بالترتيب الحالي؟ الأرقام تنزل بس، ومحدش بيتأخر دوره.')) return;
-      const r = await rpc('renumber_day', { p_date: state.date });
-      toast(`تم إعادة الترقيم ✅${r && r.changed ? ' (' + r.changed + ' حجز اتغير رقمه)' : ''}`);
-      await loadDayVisits(); await openOrder();
-    }
     else if (act === 'vmenu') openVMenu(id);
     else if (act === 'edtime') openEdTime(id);
     else if (act === 'edtype') openEdType(id);
