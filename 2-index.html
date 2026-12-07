@@ -1,0 +1,1224 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#8e6bb0">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<title>نظام إدارة العيادة</title>
+<style>
+:root{--bg:#fdf8fb;--card:#fff;--pink:#f8d7e6;--pink2:#e9a3c4;--mauve:#8e6bb0;--dark:#6b4a8c;--text:#3a2c45;--muted:#7d6e88;--bad:#d64545;--ok:#2e9e6b;--warn:#c98a12;--border:#eadcf0;--r:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.6 "Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",system-ui,sans-serif;min-height:100vh}
+.hidden{display:none!important}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 110px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;box-shadow:0 2px 10px rgba(142,107,176,.08);margin-bottom:12px}
+h1,h2,h3{margin:0 0 8px;color:var(--dark)} h3{font-size:17px}
+.muted{color:var(--muted);font-size:14px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;padding:8px 16px;border:0;border-radius:12px;background:var(--mauve);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.btn:active{background:var(--dark)} .btn:disabled,.b:disabled{opacity:.5}
+.btn.sec{background:var(--pink);color:var(--dark)}
+.b{min-height:44px;padding:6px 14px;border:0;border-radius:10px;background:var(--mauve);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.b.sec{background:var(--pink);color:var(--dark)} .b.danger{background:#fdecec;color:var(--bad)} .b.ok{background:var(--ok)} .b.warn{background:#fff3d6;color:var(--warn)}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.field label{font-weight:700;font-size:15px}
+input,select,textarea{min-height:48px;padding:8px 12px;border:1.5px solid var(--border);border-radius:12px;font:inherit;font-size:16px;background:#fff;width:100%;color:var(--text)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--pink2)}
+.ltr{direction:ltr;text-align:left}
+.error{background:#fdecec;color:var(--bad);border-radius:10px;padding:10px 14px;margin-bottom:12px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(90deg,var(--pink),#e9ddf5);padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top))}
+.badge{display:inline-block;padding:0 10px;border-radius:999px;background:#fff;color:var(--dark);font-weight:700;font-size:13px}
+.pagehead{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--border);border-right:6px solid var(--c,var(--mauve));border-radius:var(--r);padding:12px 14px;margin-bottom:12px;font-size:20px;font-weight:800;color:var(--c,var(--dark))}
+.pagehead small{font-size:13px;font-weight:600;color:var(--muted);margin-right:auto}
+.chip{display:inline-block;padding:0 10px;border-radius:999px;font-size:13px;font-weight:700;background:#eee;color:#555}
+.chip.waiting{background:#fff3d6;color:var(--warn)} .chip.arrived{background:#d8f0e4;color:var(--ok)}
+.chip.in_progress{background:#e4dbf5;color:var(--dark)} .chip.finished{background:#e8e8e8;color:#666}
+.chip.skipped{background:#ffe6cf;color:#b8631a} .chip.cancelled{background:#fdecec;color:var(--bad)}
+.chip.postponed{background:#e1effc;color:#2b6cb0}
+.chip.unpaid{background:#fdecec;color:var(--bad)} .chip.partial{background:#fff3d6;color:var(--warn)} .chip.paid{background:#d8f0e4;color:var(--ok)}
+.chip.preg{background:#fde4f0;color:#b03a7a}
+.doc{display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:var(--r);padding:14px;color:#fff;margin-bottom:12px}
+.doc.on{background:var(--ok)} .doc.off{background:var(--bad)} .doc strong{font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{background:#fff;border:1px solid var(--border);border-radius:12px;padding:8px;text-align:center}
+.stat b{display:block;font-size:19px;color:var(--dark)} .stat span{font-size:12px;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.visit{display:flex;gap:12px}
+.qn{min-width:54px;height:54px;border-radius:50%;background:var(--pink);color:var(--dark);font-size:24px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.vbody{flex:1;min-width:0} .vname{font-weight:800;font-size:17px}
+.money{font-size:14px;color:var(--muted);margin:2px 0 8px}
+.nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:4px;background:#fff;border-top:1px solid var(--border);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5;box-shadow:0 -4px 14px rgba(142,107,176,.12)}
+.nav button{flex:1;border:0;background:#f6f1f9;border-radius:12px;padding:6px 2px;font:inherit;font-size:13px;font-weight:800;color:#6a5a76;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:0;line-height:1.3}
+.nav button i{font-style:normal;font-size:22px}
+.nav button.on{background:var(--c);color:#fff}
+.modal{position:fixed;inset:0;background:rgba(40,25,50,.5);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--dark);color:#fff;padding:10px 18px;border-radius:12px;z-index:20;max-width:92%;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.toast.bad{background:var(--bad)}
+.cur{display:flex;gap:8px;margin-bottom:12px}
+.cur div{flex:1;background:#fff;border:1px solid var(--border);border-radius:12px;text-align:center;padding:6px}
+.cur b{font-size:26px;color:var(--dark);display:block;line-height:1.2}
+.pick{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--border)}
+.seg{display:flex;gap:6px;margin:6px 0 10px}
+.seg button{flex:1;border:2px solid var(--border);background:#fff;border-radius:12px;padding:8px 4px;font:inherit;font-weight:800;font-size:14px;color:var(--muted);cursor:pointer;line-height:1.3}
+.seg button b{display:block;font-size:20px}
+.seg button.on{border-color:var(--c);background:var(--c);color:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px}
+.chips button{flex:none;border:1.5px solid var(--border);background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;font-weight:700;color:var(--dark);cursor:pointer}
+.chips button.on{background:var(--dark);border-color:var(--dark);color:#fff}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px} td,th{padding:6px 5px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap}
+th{background:#faf3fc;color:var(--dark)}
+.visit.urgent{border:2px solid #c0392b;background:#fff5f4}
+.qn.u{background:#c0392b;color:#fff;font-size:26px}
+.chip.urg{background:#c0392b;color:#fff} .chip.late{background:#ffe08a;color:#7a5200}
+.nav button{position:relative}.nbadge{position:absolute;top:2px;right:14px;background:#d64545;color:#fff;border-radius:999px;font-size:11px;padding:0 6px;min-width:18px;line-height:18px}
+a.b{display:inline-flex;align-items:center;text-decoration:none}
+@media print{.nav,.topbar,.noprint,.modal,.toast{display:none!important} body{background:#fff} .wrap{padding:0;max-width:none} .card{box-shadow:none}}
+</style>
+</head>
+<body>
+
+<main id="login" class="wrap hidden" style="padding-top:60px">
+  <div class="card">
+    <h1>تسجيل الدخول</h1>
+    <p class="muted" style="margin-top:0">نظام إدارة العيادة</p>
+    <div id="loginError" class="error hidden" role="alert"></div>
+    <form id="loginForm">
+      <div class="field"><label for="email">البريد الإلكتروني</label>
+        <input id="email" class="ltr" type="email" required autocomplete="username" inputmode="email"></div>
+      <div class="field"><label for="password">كلمة المرور</label>
+        <input id="password" class="ltr" type="password" required autocomplete="current-password"></div>
+      <button class="btn" id="loginBtn">دخول</button>
+    </form>
+  </div>
+</main>
+
+<div id="app" class="hidden">
+  <header class="topbar">
+    <div><strong id="uname"></strong> <span class="badge" id="urole"></span><div class="muted" id="cname"></div></div>
+    <div class="row" style="flex-wrap:nowrap;align-items:center"><select id="cswitch" class="hidden" style="min-height:40px;width:auto;max-width:150px"></select><button class="b sec" id="logout">خروج</button></div>
+  </header>
+  <main class="wrap" id="main"></main>
+  <nav class="nav" id="nav"></nav>
+</div>
+
+<main id="setup" class="wrap hidden" style="padding-top:60px">
+  <div class="card"><h2>الإعداد غير مكتمل</h2><p>ملف <code>config.js</code> لا يحتوي على بيانات مشروع Supabase.</p></div>
+</main>
+
+<div id="modal" class="modal hidden"><div class="sheet" id="sheet"></div></div>
+<div id="toast" class="toast hidden"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="config.js"></script>
+<script>
+(function () {
+'use strict';
+const $ = (id) => document.getElementById(id);
+const cfg = window.APP_CONFIG || {};
+const showScreen = (id) => ['login','app','setup'].forEach(x => $(x).classList.toggle('hidden', x !== id));
+if (!cfg.SUPABASE_URL || cfg.SUPABASE_URL.startsWith('PUT_') || !window.supabase) { showScreen('setup'); return; }
+const sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+
+// ---------- أدوات ----------
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TYPE = { exam: 'كشف', consult: 'استشارة' };
+const STATUS = { waiting:'منتظرة', arrived:'حضرت العيادة', in_progress:'جاري الكشف', finished:'تم الكشف', skipped:'تم تخطي الدور', cancelled:'ملغي' };
+const PAYM = { cash:'كاش', ewallet:'محفظة إلكترونية', instapay:'إنستا باي', visa:'فيزا', credit:'من رصيد المريضة' };
+const PAYS = { unpaid:'لم يُدفع', partial:'مدفوع جزئيًا', paid:'مدفوع بالكامل' };
+const PREG = { pregnant:'حامل', not_pregnant:'لا يوجد حمل', unknown:'لم يتحدد حتى الآن' };
+const DAYS = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const TABS = { today:['📋','اليوم','#8e6bb0'], book:['➕','حجز جديد','#2e9e6b'], patients:['👩','المريضات','#2b6cb0'], followup:['📞','المتابعة','#0f8b8d'], admin:['⚙️','الإدارة','#4a5568'], schedule:['📅','المواعيد','#c98a12'], accounts:['💰','الحسابات','#c2397a'], staff:['👥','الموظفون','#4a5568'], audit:['🧾','سجل العمليات','#4a5568'], settings:['💲','الأسعار','#4a5568'], clinics:['🏥','العيادات','#4a5568'], reviews:['⭐','التقييمات','#c98a12'], screenset:['📺','شاشة الانتظار','#8e6bb0'] };
+const SUB = ['schedule', 'accounts', 'staff', 'audit', 'settings', 'clinics', 'reviews', 'screenset'];
+const money = (n) => Number(n || 0).toLocaleString('en-US') + ' ج';
+const cairoDate = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
+let CDAY = null; // يوم العيادة من السيرفر: بيفضل مفتوح بعد 12 لحد ما الدكتورة تنهي العمل
+const todayStr = () => CDAY || cairoDate();
+const fmtDate = (d) => { if (!d) return ''; const [y,m,dd] = String(d).split('-'); return dd + '/' + m + '/' + y; };
+const fmtTime = (t) => t ? new Date(t).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', dateStyle: 'short', timeStyle: 'short' }) : '';
+const dayName = (d) => DAYS[new Date(d + 'T12:00:00Z').getUTCDay()];
+const addDays = (s, n) => { const d = new Date(s + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+function waLink(phone, text) {
+  let d = String(phone || '').replace(/\D/g, '');
+  if (d.startsWith('00')) d = d.slice(2); else if (d.startsWith('0')) d = '20' + d.slice(1);
+  return 'https://wa.me/' + d + '?text=' + encodeURIComponent(text);
+}
+const trackUrl = (v) => new URL('t.html', location.href).href.split('#')[0] + '#' + v.tracking_token;
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (_) {} ta.remove(); return ok; }
+}
+let toastTimer;
+function toast(msg, bad) { const t = $('toast'); t.textContent = msg; t.className = 'toast' + (bad ? ' bad' : ''); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 4500); }
+const errMsg = (e) => (e && e.message) ? e.message : 'حدث خطأ غير متوقع';
+async function rpc(name, args) { const { data, error } = await sb.rpc(name, args || {}); if (error) throw error; return data; }
+async function q(promise) { const { data, error } = await promise; if (error) throw error; return data; }
+const head = (tab, extra) => { const [i, l, c] = TABS[tab]; return (SUB.includes(tab) && isAdmin() ? '<button class="b sec noprint" data-tab="admin" style="margin-bottom:10px">← الإدارة</button>' : '') + `<div class="pagehead" style="--c:${c}"><span>${i}</span> ${l}${extra ? `<small>${extra}</small>` : ''}</div>`; };
+
+const state = { user: null, profile: null, tab: 'today', date: todayStr(), visits: [], acc: {}, sum: {}, qs: {}, doctor: null,
+  modalVisit: null, picked: null, found: [], sec: 'remaining', filter: 'all',
+  acct: { mode: 'month', anchor: todayStr(), from: todayStr(), to: todayStr() }, report: null };
+const isAdmin = () => !!(state.profile && state.profile.role === 'admin');
+const AGG = { manage_queue: ['queue_arrive', 'queue_start_finish', 'queue_skip', 'queue_late', 'queue_restore'], manage_payments: ['take_payments', 'add_charges', 'use_credit', 'credit_add'] };
+const can = (k) => { if (isAdmin()) return true; const pm = (state.profile && state.profile.permissions) || {}; return AGG[k] ? AGG[k].some(x => !!pm[x]) : !!pm[k]; };
+const canMoney = () => can('manage_payments') || can('view_money');
+const canFollow = () => can('follow_pregnant') || can('follow_balance') || can('follow_absent');
+state.staff = []; state.staffMap = {}; state.ctx = {}; state.settings = { exam_fee: 0, consult_fee: 0, urgent_fee: 0 }; state.cand = null; state.unread = 0;
+state.fu = { kind: null, days: 30, list: [] };
+state.audit = { from: addDays(todayStr(), -7), to: todayStr(), table: '', actor: '', rows: [], before: null, more: false, ctx: { patients: {}, visits: {}, payments: {} } };
+
+// ---------- الدخول ----------
+function loginError(m) { const e = $('loginError'); e.textContent = m; e.classList.toggle('hidden', !m); }
+async function enter(session) {
+  const { data: p } = await sb.from('profiles').select('full_name, role, active, permissions').eq('id', session.user.id).single();
+  if (!p || !p.active) { await sb.auth.signOut(); showScreen('login'); loginError('هذا الحساب غير مفعّل. تواصل مع المدير'); return; }
+  state.user = session.user; state.profile = p;
+  $('uname').textContent = p.full_name || session.user.email;
+  $('urole').textContent = p.role === 'admin' ? 'مدير' : 'موظف استقبال';
+  try { state.ctx = (await rpc('my_context')) || {}; } catch (e) { state.ctx = {}; }
+  try { state.settings = await q(sb.from('clinic_settings').select('exam_fee, consult_fee, urgent_fee').single()); } catch (e) {}
+  renderTopbar(); showScreen('app'); go('today'); startLive(); refreshUnread();
+}
+$('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); loginError(''); $('loginBtn').disabled = true; $('loginBtn').textContent = 'جارٍ الدخول...';
+  const { data, error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value });
+  $('loginBtn').disabled = false; $('loginBtn').textContent = 'دخول';
+  if (error || !data.session) { loginError('البريد الإلكتروني أو كلمة المرور غير صحيحة'); return; }
+  $('password').value = ''; enter(data.session);
+});
+$('logout').addEventListener('click', async () => { stopLive(); await sb.auth.signOut(); showScreen('login'); });
+
+// ---------- التنقل ----------
+function navKeys() {
+  const k = ['today'];
+  if (can('book')) k.push('book');
+  if (can('view_history') || can('edit_patients')) k.push('patients');
+  if (canFollow()) k.push('followup');
+  if (can('view_reviews') && !isAdmin()) k.push('reviews');
+  if (isAdmin()) k.push('admin');
+  return k;
+}
+async function renderTopbar() {
+  $('cname').textContent = state.ctx.clinic_name ? '🏥 ' + state.ctx.clinic_name : '';
+  const sw = $('cswitch');
+  if (state.ctx.is_owner) {
+    try {
+      const list = await rpc('owner_overview');
+      sw.innerHTML = list.map(c => `<option value="${c.id}" ${c.id === state.ctx.clinic_id ? 'selected' : ''}>${esc(c.name)}${c.active ? '' : ' (موقوفة)'}</option>`).join('');
+      sw.classList.remove('hidden');
+    } catch (e) {}
+  } else sw.classList.add('hidden');
+}
+function renderNav() {
+  const cur = SUB.includes(state.tab) ? 'admin' : state.tab;
+  $('nav').innerHTML = navKeys().map(k => `<button data-tab="${k}" style="--c:${TABS[k][2]}" class="${cur === k ? 'on' : ''}"><i>${TABS[k][0]}</i>${TABS[k][1]}${(k === 'admin' || k === 'reviews') && state.unread > 0 ? `<span class="nbadge">${state.unread}</span>` : ''}</button>`).join('');
+}
+function go(tab) {
+  if (['admin', 'schedule', 'accounts', 'staff', 'audit', 'settings', 'clinics', 'screenset'].includes(tab) && !isAdmin()) tab = 'today';
+  if (tab === 'clinics' && !state.ctx.is_owner) tab = 'today';
+  if (tab === 'reviews' && !can('view_reviews')) tab = 'today';
+  if (tab === 'book' && !can('book')) tab = 'today';
+  if (tab === 'patients' && !(can('view_history') || can('edit_patients'))) tab = 'today';
+  if (tab === 'followup' && !canFollow()) tab = 'today';
+  state.tab = tab; renderNav(); window.scrollTo(0, 0);
+  ({ today: renderToday, book: renderBook, patients: renderPatients, followup: renderFollow, admin: renderAdmin, schedule: renderSchedule, accounts: renderAccounts, staff: renderStaff, audit: renderAudit, settings: renderSettings, clinics: renderClinics, reviews: renderReviews, screenset: renderScreenSet })[tab]();
+}
+
+// ---------- التحديث المباشر ----------
+let channel, poll, refreshT, sheetDirty = false;
+function softRefresh() {
+  clearTimeout(refreshT);
+  refreshT = setTimeout(() => {
+    if (state.tab === 'today' && $('modal').classList.contains('hidden')) renderToday(true);
+    if (state.modalVisit && !sheetDirty && !$('modal').classList.contains('hidden')) openPay(state.modalVisit, true);
+  }, 400);
+}
+function startLive() {
+  stopLive();
+  channel = sb.channel('live')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'visits' }, softRefresh)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'payments' }, softRefresh)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'doctor_status' }, softRefresh)
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'visit_reviews' }, onNewReview)
+    .subscribe();
+  poll = setInterval(softRefresh, 20000);
+}
+function stopLive() { if (channel) sb.removeChannel(channel); channel = null; clearInterval(poll); }
+
+// ---------- اليوم ----------
+const isPost = (v) => v.status === 'cancelled' && !!v.postponed_to;
+const REM = ['waiting', 'arrived', 'in_progress', 'skipped'];
+function doctorPresent() { const d = state.doctor; return !!(d && d.arrived && d.status_date === todayStr()); }
+function visitCard(v) {
+  const showMoney = canMoney();
+  const a = state.acc[v.id] || { fee: v.fee, paid: 0, remaining: v.fee, pay_status: v.fee > 0 ? 'unpaid' : 'paid' };
+  const p = v.patients || {};
+  const isToday = state.date === todayStr();
+  const Q = can('manage_queue'), C = can('cancel_visits');
+  const st = (to, label, cls) => `<button class="b ${cls || ''}" data-act="status" data-id="${v.id}" data-to="${to}">${label}</button>`;
+  const post = '';
+  const canPost = can('postpone') && !v.is_urgent && ['waiting', 'arrived', 'skipped'].includes(v.status);
+  const canEd = can('book') && !v.is_urgent && ['waiting', 'arrived', 'skipped'].includes(v.status) && !isPost(v);
+  const menuBtn = (canPost || canEd) ? `<button class="b sec vmenu" data-act="vmenu" data-id="${v.id}" aria-label="المزيد" style="min-width:40px;font-size:20px;line-height:1;padding:4px 10px">⋮</button>` : '';
+  const cancel = C ? st('cancelled', 'إلغاء', 'danger') : '';
+  let btns = '';
+  if (v.status === 'waiting')     btns += (can('queue_arrive') && isToday ? st('arrived', 'حضرت', 'ok') : '') + (can('queue_skip') ? st('skipped', 'تخطي', 'sec') : '') + post + cancel;
+  if (v.status === 'arrived')     btns += (can('queue_start_finish') && isToday ? st('in_progress', 'بدء الكشف', 'ok') : '') + (can('queue_skip') ? st('skipped', 'تخطي', 'sec') : '') + post + cancel;
+  if (v.status === 'in_progress') btns += can('queue_start_finish') ? st('finished', 'إنهاء الكشف', 'ok') : '';
+  if (v.status === 'skipped')     btns += (can('queue_restore') ? st('waiting', 'إعادة للانتظار', 'sec') : '') + post + cancel;
+  if (v.status === 'cancelled' && !v.postponed_to) btns += can('queue_restore') ? st('waiting', 'إعادة للانتظار', 'sec') : '';
+  if (showMoney) btns += `<button class="b sec" data-act="pay" data-id="${v.id}">الحساب</button>`;
+  if (!v.link_closed_at && can('send_link')) btns += `<button class="b sec" data-act="copylink" data-id="${v.id}">🔗 نسخ الرابط</button>`;
+  if (can('send_link')) btns += `<button class="b sec" data-act="wa" data-id="${v.id}">واتساب</button>`;
+  const stChip = isPost(v) ? `<span class="chip postponed">مؤجل إلى ${fmtDate(v.postponed_to_date)}</span>` : `<span class="chip ${v.status}">${STATUS[v.status]}</span>`;
+  return `<div class="card visit ${v.is_urgent ? 'urgent' : ''}"><div class="qn ${v.is_urgent ? 'u' : ''}">${v.is_urgent ? '🚨' : qn(v.queue_no)}</div><div class="vbody">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div class="vname" ${can('view_history') || can('edit_patients') ? `data-act="profile" data-pid="${v.patient_id}" style="cursor:pointer"` : ''}>${esc(p.full_name)}</div>${menuBtn}</div>
+    <div class="muted">${TYPE[v.visit_type]} · حجز ${v.booking_no} · ${esc(p.phone)} · ${v.booking_source === 'phone' ? '📞 هاتفي' : '🏥 بالمركز'}</div>
+    <div style="margin:4px 0">${stChip} ${v.is_urgent ? '<span class="chip urg">🚨 كشف مستعجل</span> ' : ''}${v.late ? '<span class="chip late">⏰ متأخر</span> ' : ''}${v.requested_time ? `<span class="chip">🕐 ${fmtRT(v.requested_time)}</span> ` : ''}${showMoney ? `<span class="chip ${a.pay_status}">${PAYS[a.pay_status]}</span>` : ''} <span class="chip preg">🤰 ${PREG[v.pregnancy_status] || ''}</span></div>
+    ${v.postponed_from_date ? `<div class="muted">↪ مؤجل من ${fmtDate(v.postponed_from_date)}</div>` : ''}
+    ${isPost(v) || !showMoney ? '' : `<div class="money">القيمة ${money(a.fee)} · المدفوع ${money(a.paid)} · المتبقي ${money(a.remaining)}</div>`}
+    ${v.admin_notes ? `<div class="muted">📝 ${esc(v.admin_notes)}</div>` : ''}
+    <div class="row">${btns}</div></div></div>`;
+}
+async function syncDay() { try { const nd = await rpc('clinic_today'); if (nd && nd !== CDAY) { const old = CDAY || cairoDate(); CDAY = nd; if (state.date === old) state.date = nd; } } catch (e) { } }
+async function renderToday(silent) {
+  const main = $('main');
+  if (!silent) main.innerHTML = head('today') + '<p class="muted">جارٍ التحميل...</p>';
+  try {
+    await syncDay();
+    const d = state.date;
+    const [vis, sum, qs, doc] = await Promise.all([
+      q(sb.from('visits').select('*, patients(full_name, phone, patient_no)').eq('visit_date', d).order('sort_key')),
+      rpc('day_summary', { p_date: d }), rpc('queue_state', { p_date: d }),
+      q(sb.from('doctor_status').select('*').eq('id', 1).single())
+    ]);
+    state.visits = vis; state.sum = sum; state.qs = qs; state.doctor = doc; state.acc = {};
+    if (vis.length) (await q(sb.from('visit_accounts').select('*').in('visit_id', vis.map(v => v.id)))).forEach(a => state.acc[a.visit_id] = a);
+    paintToday();
+  } catch (e) { if (!silent) $('main').innerHTML = head('today') + `<div class="error">${esc(errMsg(e))}</div>`; else toast(errMsg(e), true); }
+}
+function paintToday() {
+  if (state.tab !== 'today') return;
+  const d = state.date, s = state.sum, qs = state.qs, vis = state.visits;
+  const on = doctorPresent();
+  const dayEnded = !!(state.doctor && state.doctor.work_ended_at && state.doctor.status_date === todayStr());
+  const rem = vis.filter(v => REM.includes(v.status));
+  const done = vis.filter(v => v.status === 'finished');
+  const canc = vis.filter(v => v.status === 'cancelled' && !v.postponed_to);
+  const post = vis.filter(isPost);
+  const F = { all: rem, present: rem.filter(v => v.status === 'arrived' || v.status === 'in_progress'), absent: rem.filter(v => v.status === 'waiting'),
+              skipped: rem.filter(v => v.status === 'skipped'), postponed: post };
+  const FL = { all: 'الجميع', present: 'المتواجدات الآن', absent: 'لم يتم الحضور', skipped: 'تم التخطي', postponed: 'تم التأجيل لموعد آخر' };
+  const adminBtns = isAdmin() ? `<div class="row" style="margin-bottom:12px">
+    <button class="b ok" data-act="doctor" data-ev="arrived">وصلت الدكتورة</button>
+    <button class="b sec" data-act="doctor" data-ev="reception_started">بدء الاستقبال</button>
+    <button class="b sec" data-act="doctor" data-ev="work_ended">انتهاء العمل</button>
+    <button class="b danger" data-act="doctor" data-ev="not_arrived">لم تصل</button></div>` : '';
+  const dr = state.doctor;
+  const times = dr.status_date === todayStr()
+    ? [dr.arrived_at && 'وصلت ' + fmtTime(dr.arrived_at), dr.reception_started_at && 'بدأ الاستقبال ' + fmtTime(dr.reception_started_at), dr.work_ended_at && 'انتهى العمل ' + fmtTime(dr.work_ended_at)].filter(Boolean).join(' · ') : '';
+  let list, empty;
+  if (state.sec === 'done') { list = done; empty = 'لا توجد مريضات انتهى كشفهن بعد'; }
+  else if (state.sec === 'cancelled') { list = canc; empty = 'لا توجد حجوزات ملغاة'; }
+  else { list = F[state.filter]; empty = 'لا توجد مريضات في هذه القائمة'; }
+  const segBtn = (k, label, n) => `<button data-act="sec" data-s="${k}" class="${state.sec === k ? 'on' : ''}" style="--c:${k === 'remaining' ? '#8e6bb0' : k === 'done' ? '#2e9e6b' : '#d64545'}"><b>${n}</b>${label}</button>`;
+  $('main').innerHTML = head('today', dayName(d) + ' ' + fmtDate(d)) + `
+    <div class="doc ${on ? 'on' : 'off'}"><strong>${on ? '🟢 الدكتورة وصلت العيادة' : (dayEnded ? '✅ انتهى العمل اليوم' : '🔴 الدكتورة لم تصل بعد')}</strong></div>
+    ${times ? `<p class="muted" style="margin-top:-6px">${esc(times)}</p>` : ''}${adminBtns}${can('book') ? `<div class="row" style="margin-bottom:14px"><button class="b" data-act="order" style="width:100%;min-height:56px;font-size:18px;font-weight:700;color:#fff;background:linear-gradient(135deg,#8e6bb0,#d9559a);border:0;border-radius:14px;box-shadow:0 6px 16px rgba(142,107,176,.45)">🗂 ترتيب الأدوار</button></div>` : ''}
+    <div class="field"><label>اختيار يوم آخر</label><input type="date" id="dayPick" value="${d}"></div>
+    <div class="cur"><div><b>${qs.current_urgent ? '🚨' : (qs.current ?? '-')}</b><span class="muted">الدور الحالي</span></div>
+      <div><b>${qs.next_urgent ? '🚨' : (qs.next ?? '-')}</b><span class="muted">الدور التالي</span></div>
+      <div><b>${qs.waiting_count}</b><span class="muted">منتظرات</span></div></div>
+    ${d === todayStr() && can('queue_start_finish') ? '<button class="btn" data-act="callnext" style="margin-bottom:12px">استدعاء الدور التالي</button>' : ''}
+    <div class="grid">
+      <div class="stat"><b>${s.total}</b><span>حجوزات اليوم</span></div>
+      <div class="stat"><b>${s.arrived}</b><span>حضرن</span></div>
+      <div class="stat"><b>${s.in_progress}</b><span>جاري الكشف</span></div>
+      <div class="stat"><b>${s.finished}</b><span>تم الكشف</span></div>
+      <div class="stat"><b>${s.exams}</b><span>كشوف</span></div>
+      <div class="stat"><b>${s.consults}</b><span>استشارات</span></div>
+      ${can('view_money') ? `<div class="stat"><b>${money(s.collected)}</b><span>المحصّل اليوم</span></div>
+      <div class="stat"><b>${money(s.outstanding)}</b><span>المتبقي</span></div>` : ''}
+      <div class="stat"><b>${s.patients_total}</b><span>إجمالي المريضات</span></div></div>
+    ${can('view_money') && s.by_method ? `<p class="muted" style="margin-top:-4px">كاش ${money(s.by_method.cash)} · محفظة ${money(s.by_method.ewallet)} · إنستا باي ${money(s.by_method.instapay)}${s.by_method.visa ? ' · فيزا ' + money(s.by_method.visa) : ''}</p>` : ''}
+    <div class="seg">${segBtn('remaining', 'الأدوار المتبقية', rem.length)}${segBtn('done', 'تم الكشف', done.length)}${segBtn('cancelled', 'تم الإلغاء', canc.length)}</div>
+    ${state.sec === 'remaining' ? `<div class="chips">${Object.keys(FL).map(k => `<button data-act="flt" data-f="${k}" class="${state.filter === k ? 'on' : ''}">${FL[k]} (${F[k].length})</button>`).join('')}</div>` : ''}
+    ${list.length ? list.map(visitCard).join('') : `<div class="card muted">${empty}</div>`}`;
+}
+
+// ---------- الحجز ----------
+const feeFor = (type, urgent) => { const st = state.settings || {}; return Number(urgent ? st.urgent_fee : type === 'exam' ? st.exam_fee : st.consult_fee) || 0; };
+function updPres() {
+  const f = $('bpres_f'); if (!f || !$('bd')) return;
+  const urg = !!($('burg') && $('burg').checked), today = $('bd').value === todayStr();
+  const now = document.querySelector('input[name=bpres][value=now]'), later = document.querySelector('input[name=bpres][value=later]');
+  f.classList.toggle('hidden', urg); now.disabled = !today; if (!today) later.checked = true;
+  $('brtw').classList.toggle('hidden', !later.checked); $('brt').required = !urg && later.checked;
+}
+function updateFee() {
+  updPres();
+  const el = $('bfee'); if (!el) return;
+  const urgent = !!($('burg') && $('burg').checked);
+  if ($('bd')) { if (urgent) $('bd').value = todayStr(); $('bd').disabled = urgent; }
+  const f = feeFor($('bt').value, urgent);
+  el.textContent = money(f) + (urgent ? ' (سعر المستعجل)' : '');
+  if ($('bfo')) $('bfo').placeholder = String(f);
+}
+function renderBook() {
+  const p = state.picked, preg = p ? (p.pregnancy_status || 'unknown') : 'unknown';
+  $('main').innerHTML = head('book', 'الحجز عن طريق الاستقبال فقط') + `<div class="card">
+    <h3>١) ابحثي عن مريضة قديمة (اختياري)</h3>
+    <input id="bq" placeholder="اكتبي الاسم أو الهاتف أو الرقم التعريفي" autocomplete="off">
+    <div id="bres"></div></div>
+    <div class="card"><form data-form="book"><h3>٢) بيانات الحجز</h3>
+    ${p ? `<div class="card" style="background:#faf3fc"><b>مريضة مسجلة:</b> ${esc(p.full_name)} (رقم ${p.patient_no})<br><span class="muted">${esc(p.phone)}</span> <button type="button" class="b sec" data-act="unpick">إلغاء الاختيار</button></div>`
+      : `<div class="field"><label>اسم المريضة بالكامل</label><input id="bn" required></div>
+         <div class="field"><label>رقم الهاتف</label><input id="bp" class="ltr" inputmode="tel" required></div><div id="bdup"></div>
+         <div class="field"><label>رقم هاتف آخر (اختياري)</label><input id="bp2" class="ltr" inputmode="tel"></div>`}
+    <div class="field"><label>حالة الحمل</label><select id="bpreg">
+      <option value="unknown" ${preg === 'unknown' ? 'selected' : ''}>لم يتحدد حتى الآن</option><option value="pregnant" ${preg === 'pregnant' ? 'selected' : ''}>حامل</option><option value="not_pregnant" ${preg === 'not_pregnant' ? 'selected' : ''}>لا يوجد حمل</option></select></div>
+    ${can('book_urgent') ? `<label style="display:flex;align-items:center;gap:10px;padding:10px;border:2px solid #c0392b;border-radius:12px;margin-bottom:12px;background:#fff5f4;font-weight:700"><input type="checkbox" id="burg" style="width:26px;min-height:26px"> 🚨 كشف مستعجل <span class="muted">(بدون رقم دور، يدخل بعد مريضتين)</span></label>` : ''}
+    <div class="field"><label>تاريخ الحجز</label><input type="date" id="bd" value="${todayStr()}" min="${todayStr()}" required></div>
+    <div class="field"><label>نوع الزيارة</label><select id="bt"><option value="exam">كشف</option><option value="consult">استشارة</option></select></div>
+    <div class="field"><label>تم استلام الحجز</label><select id="bsrc"><option value="in_person">من داخل المركز</option><option value="phone">اتصال هاتفي</option></select></div>
+    <div class="card" style="background:#faf3fc;margin-bottom:12px">القيمة: <b id="bfee" style="font-size:20px;color:var(--dark)"></b>
+      ${can('edit_fee') ? `<div class="field" style="margin:8px 0 0"><label>سعر مختلف (اختياري)</label><input id="bfo" type="number" min="0" step="1" inputmode="numeric"></div>` : ''}</div>
+    <div class="field" id="bpres_f"><label>حالة المريضة</label>
+      <label style="display:flex;align-items:center;gap:10px;padding:12px;border:2px solid #2e9e6b;border-radius:12px;margin-bottom:8px;font-weight:700"><input type="radio" name="bpres" value="now" checked style="width:24px;min-height:24px"> ✅ منتظرة (حاضرة الآن في العيادة)</label>
+      <label style="display:flex;align-items:center;gap:10px;padding:12px;border:2px solid #c98a12;border-radius:12px;font-weight:700"><input type="radio" name="bpres" value="later" style="width:24px;min-height:24px"> 🕐 لها ميعاد (لم تحضر بعد)</label>
+      <div id="brtw" class="hidden" style="margin-top:8px"><label>الوقت المطلوب</label><input type="time" id="brt"><div class="muted">تظل في قائمة "لم تحضر بعد" حتى الضغط على "حضرت"، وبعدها تدخل الطابور بالترتيب.</div></div></div>
+    <div class="field"><label>ملاحظات إدارية (اختياري)</label><textarea id="bnotes" rows="2"></textarea></div>
+    <button class="btn" id="bsubmit" style="background:#2e9e6b">تسجيل الحجز</button></form></div>`;
+  updateFee();
+}
+
+// ---------- المريضات ----------
+function renderPatients() {
+  $('main').innerHTML = head('patients') + `<div class="card">
+    <div class="row" style="flex-wrap:nowrap"><input id="pq" placeholder="الاسم أو الهاتف أو الرقم التعريفي"><button class="b" data-act="psearch" style="min-width:80px">بحث</button></div>
+    <div id="pres" class="muted" style="margin-top:10px">اكتبي حرفين على الأقل ثم اضغطي بحث</div></div>`;
+}
+function patientRows(list, act) {
+  return list.length ? list.map(p => `<div class="pick"><div><b>${esc(p.full_name)}</b><br><span class="muted">رقم ${p.patient_no} · ${esc(p.phone)}</span></div>
+    <button class="b" data-act="${act}" data-pid="${p.id}">${act === 'pickpat' ? 'اختيار' : 'فتح الملف'}</button></div>`).join('') : '<p class="muted">لا توجد نتائج</p>';
+}
+function visitStatusLabel(v) { return (v.status === 'cancelled' && (v.postponed_to || v.postponed)) ? 'مؤجل' : STATUS[v.status]; }
+async function openProfile(pid) {
+  try {
+    const showHist = can('view_history'), canEdit = can('edit_patients');
+    const [p, vis] = await Promise.all([
+      q(sb.from('patients').select('*').eq('id', pid).single()),
+      showHist ? q(sb.from('visits').select('*').eq('patient_id', pid).order('visit_date', { ascending: false }).order('sort_key', { ascending: false })) : Promise.resolve([])]);
+    state.profilePatient = p;
+    const acc = {};
+    if (vis.length && canMoney()) (await q(sb.from('visit_accounts').select('*').in('visit_id', vis.map(v => v.id)))).forEach(a => acc[a.visit_id] = a);
+    let bal = null; if (canMoney()) { try { bal = Number(await rpc('credit_balance', { p_patient_id: pid })); } catch (e) {} }
+    const first = vis.length ? vis[vis.length - 1].visit_date : null;
+    const pen = (f) => canEdit ? `<button type="button" class="b sec" data-act="unlock" data-f="${f}" style="min-width:52px">✏️</button>` : '';
+    const lockField = (id, label, val, attrs) => `<div class="field"><label>${label}</label><div class="row" style="flex-wrap:nowrap"><input id="${id}" value="${esc(val)}" disabled ${attrs || ''}>${pen(id)}</div></div>`;
+    const preg = p.pregnancy_status || 'unknown';
+    sheet(`<h2>${esc(p.full_name)}</h2>
+      <p class="muted">الرقم التعريفي ${p.patient_no} · أول زيارة ${first ? fmtDate(first) : '-'} · عدد الزيارات ${vis.length} · آخر زيارة ${vis.length ? fmtDate(vis[0].visit_date) : '-'}</p>
+      <form data-form="editpat" data-pid="${p.id}">
+        ${lockField('en', 'الاسم', p.full_name)}${lockField('ep', 'الهاتف', p.phone, 'class="ltr"')}${lockField('ep2', 'هاتف آخر', p.phone2 || '', 'class="ltr" placeholder="لا يوجد"')}
+        <div class="field"><label>ملاحظات إدارية</label><div class="row" style="flex-wrap:nowrap"><textarea id="eno" rows="2" disabled>${esc(p.admin_notes || '')}</textarea>${pen('eno')}</div></div>
+        <button class="btn hidden" id="esave">💾 حفظ التعديلات</button></form>
+      <div class="field"><label>🤰 حالة الحمل (تُحفظ فور تغييرها)</label><select id="epreg" data-pid="${p.id}" ${can('edit_pregnancy') ? '' : 'disabled'}>
+        <option value="unknown" ${preg === 'unknown' ? 'selected' : ''}>لم يتحدد حتى الآن</option><option value="pregnant" ${preg === 'pregnant' ? 'selected' : ''}>حامل</option><option value="not_pregnant" ${preg === 'not_pregnant' ? 'selected' : ''}>لا يوجد حمل</option></select></div>
+      ${bal !== null ? `<div class="card" style="background:#faf3fc"><b>💳 رصيد المريضة:</b> <span style="font-size:22px;color:var(--dark)">${money(bal)}</span>
+        <div class="row" style="margin-top:8px">${can('credit_add') ? `<button class="b" data-act="creditadd" data-pid="${p.id}">➕ إضافة رصيد</button>` : ''}${can('manage_refunds') ? `<button class="b danger" data-act="creditout" data-pid="${p.id}">↩️ سحب رصيد</button>` : ''}</div></div>` : ''}
+      ${can('book') ? `<button class="btn" data-act="pbook" style="background:#2e9e6b;margin-bottom:10px">➕ حجز زيارة جديدة لهذه المريضة</button>` : ''}
+      ${showHist ? '<h3 style="margin-top:14px">سجل الزيارات</h3>' : ''}
+      ${!showHist ? '' : vis.length ? `<div class="tbl"><table><tr><th>التاريخ</th><th>النوع</th><th>الدور</th><th>المتبقي</th><th>الحالة</th></tr>${vis.map(v => { const a = acc[v.id] || {}; return `<tr ${canMoney() ? `data-act="pay" data-id="${v.id}" style="cursor:pointer"` : ''}><td>${fmtDate(v.visit_date)}</td><td>${TYPE[v.visit_type]}</td><td>${v.is_urgent ? '🚨' : qn(v.queue_no)}</td><td>${canMoney() ? money(a.remaining) : '-'}</td><td><span class="chip ${v.postponed_to ? 'postponed' : v.status}">${visitStatusLabel(v)}</span></td></tr>`; }).join('')}</table></div>${canMoney() ? '<p class="muted">اضغطي على أي زيارة لعرض الحساب والدفعات</p>' : ''}` : '<p class="muted">لا توجد زيارات</p>'}
+      <button class="btn sec" data-act="close" style="margin-top:10px">إغلاق</button>`);
+  } catch (e) { toast(errMsg(e), true); }
+}
+function openCredit(pid, kind) {
+  const add = kind === 'add';
+  sheet(`<h2>${add ? 'إضافة رصيد للمريضة' : 'سحب رصيد'}</h2>
+    <form data-form="${add ? 'creditadd' : 'creditout'}" data-pid="${pid}">
+      <div class="field"><label>المبلغ</label><input id="cam" type="number" min="1" step="1" inputmode="numeric" required></div>
+      <div class="field"><label>${add ? 'طريقة الدفع' : 'طريقة الصرف'}</label><select id="cmeth"><option value="cash">كاش</option><option value="ewallet">محفظة إلكترونية</option><option value="instapay">إنستا باي</option></select></div>
+      <div class="field"><label>${add ? 'ملاحظة (اختياري)' : 'السبب (إلزامي)'}</label><input id="cnote" ${add ? '' : 'required'}></div>
+      <button class="btn">${add ? 'إضافة الرصيد' : 'سحب'}</button></form>
+    <button class="btn sec" data-act="close" style="margin-top:8px">إلغاء</button>`);
+}
+
+// ---------- الحساب والمدفوعات ----------
+async function openPay(id, silent) {
+  if (!canMoney()) { toast('ليس لديكِ صلاحية عرض الحسابات', true); return; }
+  try {
+    state.modalVisit = id; if (!silent) sheetDirty = false;
+    const [v, a, pays, adjs] = await Promise.all([
+      q(sb.from('visits').select('*, patients(full_name)').eq('id', id).single()),
+      q(sb.from('visit_accounts').select('*').eq('visit_id', id).single()),
+      q(sb.from('payments').select('*').eq('visit_id', id).order('paid_at')),
+      q(sb.from('visit_adjustments').select('*').eq('visit_id', id).order('created_at'))]);
+    let bal = 0; if (can('manage_payments')) { try { bal = Number(await rpc('credit_balance', { p_patient_id: v.patient_id })); } catch (e) {} }
+    const scrollTop = $('sheet').scrollTop, locked = v.status === 'cancelled';
+    const methods = '<option value="cash">كاش</option><option value="ewallet">محفظة إلكترونية</option><option value="instapay">إنستا باي</option>' + (bal > 0 && can('use_credit') ? `<option value="credit">من رصيد المريضة (${money(bal)})</option>` : '');
+    sheet(`<h2>${esc(v.patients.full_name)}</h2>
+      <p class="muted">${v.is_urgent ? '🚨 كشف مستعجل' : TYPE[v.visit_type]} · ${fmtDate(v.visit_date)} · ${v.is_urgent ? 'بدون رقم' : 'دور ' + qn(v.queue_no)} · حجز ${v.booking_no}${v.postponed_to ? ' · مؤجل إلى ' + fmtDate(v.postponed_to_date) : ''}</p>
+      <div class="card" style="background:#faf3fc"><span class="chip ${a.pay_status}">${PAYS[a.pay_status]}</span>
+        <p style="margin:6px 0 0">القيمة: <b>${money(a.fee)}</b><br>المدفوع: <b>${money(a.paid)}</b><br>المتبقي: <b>${money(a.remaining)}</b></p></div>
+      ${locked || !can('edit_fee') ? '' : `<form data-form="fee" data-id="${id}" class="row" style="flex-wrap:nowrap;margin-bottom:12px">
+        <input id="feev" type="number" min="0" step="1" value="${v.fee}" inputmode="numeric"><button class="b sec" style="min-width:110px">تعديل القيمة</button></form>`}
+      ${Number(a.remaining) > 0 && !locked && can('take_payments') ? `<form data-form="pay" data-id="${id}"><h3>تسجيل دفعة</h3>
+        <div class="field"><label>المبلغ</label><input id="pamt" type="number" min="1" step="1" max="${a.remaining}" value="${a.remaining}" inputmode="numeric" required></div>
+        <div class="field"><label>طريقة الدفع</label><select id="pmeth">${methods}</select></div>
+        <button class="btn">تسجيل الدفعة</button></form>` : ''}
+      ${!locked ? `<div class="row" style="margin:12px 0">${can('add_charges') ? `<button class="b sec" data-act="adj" data-k="charge" data-id="${id}">➕ إضافة على الحساب</button>` : ''}${can('manage_refunds') && Number(a.paid) > 0 ? `<button class="b danger" data-act="adj" data-k="refund" data-id="${id}">↩️ إرجاع مبلغ للمريضة</button>` : ''}</div>` : ''}
+      <h3 style="margin-top:14px">سجل المدفوعات</h3>
+      ${pays.length ? `<div class="tbl"><table>${pays.map(p => `<tr style="${p.voided_at ? 'opacity:.5;text-decoration:line-through' : ''}"><td>${money(p.amount)}</td><td>${PAYM[p.method] || p.method}</td><td>${fmtTime(p.paid_at)}</td><td>${isAdmin() && !p.voided_at && !locked ? `<button class="b danger" data-act="void" data-pid="${p.id}">إلغاء</button>` : (p.voided_at ? esc(p.void_reason || 'ملغاة') : esc(p.note || ''))}</td></tr>`).join('')}</table></div>` : '<p class="muted">لا توجد دفعات</p>'}
+      ${adjs.length ? `<h3 style="margin-top:14px">الإضافات والمرتجعات</h3><div class="tbl"><table>${adjs.map(x => `<tr><td>${x.kind === 'charge' ? '➕ إضافة' : '↩️ إرجاع'}</td><td>${money(x.amount)}</td><td>${x.method ? (PAYM[x.method] || '') : ''}</td><td>${esc(x.reason)}</td><td>${fmtTime(x.created_at)}</td></tr>`).join('')}</table></div>` : ''}
+      <button class="btn sec" data-act="close" style="margin-top:10px">إغلاق</button>`);
+    if (silent) $('sheet').scrollTop = scrollTop;
+  } catch (e) { toast(errMsg(e), true); }
+}
+function openAdj(id, kind, amt) {
+  const refund = kind === 'refund';
+  sheet(`<h2>${refund ? '↩️ إرجاع مبلغ للمريضة' : '➕ إضافة مبلغ على الحساب'}</h2>
+    <p class="muted">${refund ? 'يُخصم من المدفوع. إن لزم تخفيض قيمة الكشف عدّليها بعد ذلك.' : 'يُضاف إلى قيمة الحساب ويصبح متبقيًا على المريضة حتى تدفعه.'}</p>
+    <form data-form="adj" data-id="${id}" data-kind="${kind}">
+      <div class="field"><label>المبلغ</label><input id="aam" type="number" min="1" step="1" inputmode="numeric" required></div>
+      ${refund ? `<div class="field"><label>طريقة الإرجاع</label><select id="ameth"><option value="cash">كاش</option><option value="ewallet">محفظة إلكترونية</option><option value="instapay">إنستا باي</option><option value="credit">إلى رصيد المريضة (تستخدمه لاحقًا)</option></select></div>` : ''}
+      <div class="field"><label>السبب (إلزامي)</label><textarea id="arz" rows="2" required></textarea></div>
+      <button class="btn" style="background:${refund ? '#d64545' : '#2e9e6b'}">${refund ? 'تأكيد الإرجاع' : 'إضافة على الحساب'}</button></form>
+    <button class="btn sec" data-act="close" style="margin-top:8px">رجوع</button>`);
+  if (amt) { $('aam').value = amt; $('arz').value = 'فرق بعد تغيير نوع الزيارة'; }
+}
+
+// ---------- التأجيل ----------
+async function openCall() {
+  const c = await rpc('next_candidate', { p_date: state.date });
+  state.cand = c;
+  sheet(`<h2 style="text-align:center">الدور التالي</h2>
+    <div style="text-align:center;margin:10px 0"><div class="qn ${c.is_urgent ? 'u' : ''}" style="margin:0 auto;width:110px;height:110px;font-size:52px">${c.is_urgent ? '🚨' : qn(c.queue_no)}</div>
+    <h2 style="margin:10px 0 4px">${esc(c.name)}</h2>${c.is_urgent ? '<span class="chip urg">كشف مستعجل</span> ' : ''}${c.late ? '<span class="chip late">⏰ متأخر</span>' : ''}</div>
+    <button class="btn" data-act="cand_in" style="background:#2e9e6b;min-height:60px;font-size:20px;margin-bottom:8px">✅ تم الدخول</button>
+    <button class="btn sec" data-act="cand_out" style="min-height:56px">❌ غير حاضرة</button>
+    <button class="btn sec" data-act="close" style="margin-top:8px">رجوع</button>`);
+}
+function candOut() {
+  const c = state.cand;
+  sheet(`<h2 style="text-align:center">${esc(c.name)} غير حاضرة</h2><p class="muted" style="text-align:center">اختاري ما يحدث لها:</p>
+    ${can('queue_late') ? '<button class="btn" data-act="cand_late" style="background:#c98a12;margin-bottom:8px">⏰ تأخير في الحضور<br><small>تعود آخر القائمة بشارة «متأخر»</small></button>' : ''}
+    ${can('postpone') && !c.is_urgent ? '<button class="btn" data-act="cand_post" style="background:#2b6cb0;margin-bottom:8px">📅 تأجيل لموعد آخر</button>' : ''}
+    <button class="btn sec" data-act="cand_back">رجوع</button>`);
+}
+const qn = (n) => (n === null || n === undefined) ? '–' : n;
+const fmtRT = (t) => { const [h, m] = String(t).split(':').map(Number); const ap = h >= 12 ? 'م' : 'ص'; return ((h % 12) || 12) + ':' + String(m).padStart(2, '0') + ' ' + ap; };
+const ordList = () => state.visits.filter(v => ['waiting', 'arrived'].includes(v.status) && !v.is_urgent);
+async function loadDayVisits() {
+  state.visits = await q(sb.from('visits').select('*, patients(full_name, phone, patient_no)').eq('visit_date', state.date).order('sort_key'));
+}
+async function openOrder() {
+  await loadDayVisits(); const L = ordList();
+  const row = (v, i, A) => `<div class="card" style="display:flex;align-items:center;gap:8px;padding:8px"><div class="qn" style="margin:0">${qn(v.queue_no)}</div>
+      <div style="flex:1"><b>${esc(v.patients.full_name)}</b><div class="muted">${v.requested_time ? '🕐 ' + fmtRT(v.requested_time) : 'بدون وقت مطلوب'}${v.late ? ' · ⏰ متأخر' : ''} · ${v.status === 'arrived' ? '<span style="color:#2e9e6b;font-weight:700">✅ حاضرة</span>' : '<span style="color:#c98a12;font-weight:700">🕐 لم تحضر</span>'}</div></div>
+      <button class="b sec" data-act="mv" data-id="${v.id}" data-dir="-1" ${i === 0 ? 'disabled' : ''}>⬆️</button><button class="b sec" data-act="mv" data-id="${v.id}" data-dir="1" ${i === A.length - 1 ? 'disabled' : ''}>⬇️</button></div>`;
+  const sec = (t, A) => `<h3 style="margin:12px 0 6px">${t} <span class="muted">(${A.length})</span></h3>` + (A.length ? A.map((v, i) => row(v, i, A)).join('') : '<p class="muted">لا يوجد</p>');
+  const gap = L.some((v, i) => v.queue_no !== i + 1);
+  sheet(`<h2>ترتيب الأدوار · ${fmtDate(state.date)}</h2>
+    <p class="muted">رتّبي الحجوزات بالأسهم حسب الجدول. الأرقام بتتغير تلقائيًا مع الترتيب.</p>
+    ${gap ? '<p style="font-weight:700;color:#c98a12">⚠️ فيه أرقام مش متسلسلة في اليوم ده (حجز ملغي أو قديم واخد رقم). اضغطي «إعادة ترقيم اليوم» تحت.</p>' : ''}
+    <div class="row" style="margin-bottom:10px"><button class="b sec" data-act="sortt">⏱ رتّب حسب الوقت المطلوب</button></div>
+    <div class="row" style="margin-bottom:10px"><button class="b sec" data-act="renum">🔄 إعادة ترقيم اليوم من جديد</button></div>
+    ${L.length ? L.map((v, i) => row(v, i, L)).join('') : '<p class="muted">لا توجد حجوزات منتظرة في هذا اليوم</p>'}
+    <button class="btn sec" data-act="close" style="margin-top:10px">إغلاق</button>`);
+}
+const bulkMsg = (v) => `أهلًا ${v.patients.full_name}، تم تأكيد حجزك يوم ${fmtDate(v.visit_date)}.${v.requested_time ? ' الموعد التقريبي ' + fmtRT(v.requested_time) + '.' : ''} رقم دورك: ${qn(v.queue_no)}. لمتابعة دورك: ${trackUrl(v)}`;
+async function openBulk(keep) {
+  if (!keep) await loadDayVisits(); const L = ordList().filter(v => !v.link_closed_at); const sent = state.sent || {};
+  const n = L.filter(v => sent[v.id]).length;
+  sheet(`<h2>إرسال الروابط · ${fmtDate(state.date)}</h2>
+    <p class="muted">كل مريضة ليها رابطها الخاص. اضغطي "إرسال" لكل واحدة وهتفتح محادثة واتساب جاهزة، وبعدها الزر بيبقى أخضر. تم ${n} من ${L.length}.</p>
+    ${L.map(v => `<div class="card" style="display:flex;align-items:center;gap:8px;padding:8px"><div class="qn" style="margin:0">${qn(v.queue_no)}</div>
+      <div style="flex:1"><b>${esc(v.patients.full_name)}</b><div class="muted">${esc(v.patients.phone)}${v.requested_time ? ' · 🕐 ' + fmtRT(v.requested_time) : ''}</div></div>
+      <button class="b ${sent[v.id] ? 'ok' : 'sec'}" data-act="bulkwa" data-id="${v.id}">${sent[v.id] ? '✔️ تم' : 'إرسال'}</button></div>`).join('') || '<p class="muted">لا توجد حجوزات</p>'}
+    <button class="btn sec" data-act="order" style="margin-top:10px">رجوع للترتيب</button>
+    <button class="btn sec" data-act="close" style="margin-top:8px">إغلاق</button>`);
+}
+function openVMenu(id) {
+  const v = state.visits.find(x => x.id === id); if (!v) return;
+  const ok = ['waiting', 'arrived', 'skipped'].includes(v.status);
+  const item = (act, label) => `<button class="btn sec" data-act="${act}" data-id="${id}" style="margin-bottom:8px;text-align:right">${label}</button>`;
+  sheet(`<h2>${esc(v.patients.full_name)}</h2><p class="muted">${TYPE[v.visit_type]} · حجز ${v.booking_no}</p>
+    ${can('book') && !v.is_urgent && ok && !isPost(v) ? item('edtime', '🕐 تعديل التوقيت') + item('edtype', '🔁 تغيير كشف / استشارة') : ''}
+    ${can('postpone') && !v.is_urgent && ok ? item('postpone', '📅 تأجيل لموعد آخر') : ''}
+    <button class="btn sec" data-act="close" style="margin-top:4px">إغلاق</button>`);
+}
+function openEdTime(id) {
+  const v = state.visits.find(x => x.id === id); if (!v) return;
+  const cur = v.requested_time ? String(v.requested_time).split(':').map((p, i) => i ? p.padStart(2, '0') : p.padStart(2, '0')).join(':') : '';
+  sheet(`<h2>🕐 تعديل التوقيت: ${esc(v.patients.full_name)}</h2>
+    <p class="muted">الموعد الحالي: ${v.requested_time ? fmtRT(v.requested_time) : 'بدون وقت'}. اختاري الوقت الصحيح (صباحًا أو مساءً) ثم احفظي. رقم الدور لا يتغير.</p>
+    <form data-form="edtime" data-id="${id}"><div class="field"><label>الوقت المطلوب</label><input type="time" id="edt" value="${cur}"></div>
+    <button class="btn">حفظ الموعد</button></form>
+    <button class="btn sec" data-act="close" style="margin-top:8px">رجوع</button>`);
+}
+function openEdType(id) {
+  const v = state.visits.find(x => x.id === id); if (!v) return;
+  const to = v.visit_type === 'exam' ? 'consult' : 'exam';
+  sheet(`<h2>🔁 تغيير نوع الزيارة</h2>
+    <p>${esc(v.patients.full_name)}: النوع الحالي <b>${TYPE[v.visit_type]}</b>.</p>
+    <p class="muted">لو القيمة هي السعر العادي هتتغير للسعر الجديد تلقائيًا. لو كانت مدفوعة وأكثر من السعر الجديد هتظهر لك رسالة لإرجاع الفرق للمريضة أو إضافته لرصيدها.</p>
+    <form data-form="edtype" data-id="${id}" data-to="${to}"><button class="btn">تغيير إلى ${TYPE[to]}</button></form>
+    <button class="btn sec" data-act="close" style="margin-top:8px">رجوع</button>`);
+}
+function openPostpone(id, nm) {
+  const v0 = state.visits.find(x => x.id === id); const pname = nm || (v0 && v0.patients.full_name); if (!pname) return;
+  const tm = addDays(todayStr(), 1);
+  const qd = (n, label) => `<button type="button" class="b sec" data-act="qdate" data-d="${addDays(todayStr(), n)}" style="flex:1">${label}</button>`;
+  sheet(`<h2>تأجيل ${esc(pname)}</h2>
+    <p class="muted">يُنقل الحجز لليوم الجديد برقم دور ورقم حجز جديدين. والدفعات المسجلة تنتقل معه، ويبقى الحجز القديم في السجل بحالة "مؤجل".</p>
+    <form data-form="postpone" data-id="${id}"><div class="field"><label>الموعد الجديد</label>
+      <div class="row" style="flex-wrap:nowrap;margin-bottom:6px">${qd(1, 'غدًا')}${qd(7, 'بعد أسبوع')}</div>
+      <div class="row" style="flex-wrap:nowrap;margin-bottom:6px">${qd(14, 'بعد أسبوعين')}${qd(30, 'بعد شهر')}</div>
+      <input type="date" id="ppd" min="${todayStr()}" value="${tm}" required>
+      <div class="muted">أو اختاري أي تاريخ بعيد من التقويم. لو اليوم مقفول في العيادة هيظهر لك تنبيه.</div></div>
+    <button class="btn" style="background:#2b6cb0">تأكيد التأجيل</button></form>
+    <button class="btn sec" data-act="close" style="margin-top:8px">رجوع</button>`);
+}
+
+// ---------- المواعيد (للمدير) ----------
+async function renderSchedule() {
+  $('main').innerHTML = head('schedule') + '<p class="muted">جارٍ التحميل...</p>';
+  try {
+    const [w, ex] = await Promise.all([
+      q(sb.from('weekly_schedule').select('*').order('weekday')),
+      q(sb.from('schedule_exceptions').select('*').gte('exc_date', todayStr()).order('exc_date'))]);
+    const byDay = {}; w.forEach(r => byDay[r.weekday] = r);
+    $('main').innerHTML = head('schedule') + `<div class="card"><h3>أيام العمل الأسبوعية</h3>
+      ${[6,0,1,2,3,4,5].map(i => { const r = byDay[i]; return `<div data-row="${i}" style="border-bottom:1px solid var(--border);padding:8px 0">
+        <label style="display:flex;align-items:center;gap:8px;font-weight:700"><input type="checkbox" class="wo" style="width:24px;min-height:24px" ${r.is_open ? 'checked' : ''}> ${DAYS[i]}</label>
+        <div class="row" style="flex-wrap:nowrap;margin-top:6px"><input type="time" class="ws" value="${(r.start_time || '').slice(0,5)}"><input type="time" class="we" value="${(r.end_time || '').slice(0,5)}">
+        <button class="b" data-act="savewk" data-wd="${i}">حفظ</button></div></div>`; }).join('')}</div>
+      <div class="card"><h3>إجازة / يوم عمل استثنائي</h3>
+      <form data-form="exc"><div class="field"><label>التاريخ</label><input type="date" id="xd" min="${todayStr()}" required></div>
+      <div class="field"><label>النوع</label><select id="xk"><option value="closed">إجازة (إلغاء يوم عمل)</option><option value="extra_open">يوم عمل استثنائي</option></select></div>
+      <div class="row" style="flex-wrap:nowrap"><div class="field" style="flex:1"><label>من</label><input type="time" id="xs" value="10:00"></div><div class="field" style="flex:1"><label>إلى</label><input type="time" id="xe" value="18:00"></div></div>
+      <div class="field"><label>ملاحظة</label><input id="xn"></div><button class="btn">إضافة</button></form>
+      <h3 style="margin-top:12px">القادمة</h3>
+      ${ex.length ? ex.map(x => `<div class="pick"><div><b>${dayName(x.exc_date)} ${fmtDate(x.exc_date)}</b><br><span class="muted">${x.kind === 'closed' ? 'إجازة' : 'يوم عمل استثنائي ' + (x.start_time || '').slice(0,5) + '–' + (x.end_time || '').slice(0,5)} ${esc(x.note || '')}</span></div>
+        <button class="b danger" data-act="delexc" data-id="${x.id}">حذف</button></div>`).join('') : '<p class="muted">لا يوجد</p>'}</div>`;
+  } catch (e) { $('main').innerHTML = head('schedule') + `<div class="error">${esc(errMsg(e))}</div>`; }
+}
+
+// ---------- الحسابات والتصدير (للمدير فقط) ----------
+function rangeFor(mode, a) {
+  if (mode === 'day') return [a, a];
+  if (mode === 'week') { const dow = new Date(a + 'T12:00:00Z').getUTCDay(); const from = addDays(a, -((dow + 1) % 7)); return [from, addDays(from, 6)]; }   // الأسبوع يبدأ السبت
+  if (mode === 'month') { const [y, m] = a.split('-'); const last = new Date(Date.UTC(+y, +m, 0)).getUTCDate(); return [`${y}-${m}-01`, `${y}-${m}-${String(last).padStart(2, '0')}`]; }
+  if (mode === 'year') { const y = a.slice(0, 4); return [`${y}-01-01`, `${y}-12-31`]; }
+  return [state.acct.from, state.acct.to];
+}
+const MODES = { day: 'يومي', week: 'أسبوعي', month: 'شهري', year: 'سنوي', custom: 'فترة مخصصة' };
+function renderAccounts() {
+  const A = state.acct;
+  $('main').innerHTML = head('accounts', 'للمدير فقط') + `<div class="card noprint">
+    <div class="chips">${Object.keys(MODES).map(k => `<button data-act="acmode" data-m="${k}" class="${A.mode === k ? 'on' : ''}">${MODES[k]}</button>`).join('')}</div>
+    ${A.mode === 'custom'
+      ? `<div class="row" style="flex-wrap:nowrap"><div class="field" style="flex:1"><label>من</label><input type="date" id="acf" value="${A.from}"></div><div class="field" style="flex:1"><label>إلى</label><input type="date" id="act" value="${A.to}"></div></div>`
+      : `<div class="field"><label>اختاري أي يوم داخل الفترة</label><input type="date" id="aca" value="${A.anchor}"></div>`}
+    <button class="btn" data-act="acload" style="background:#c2397a">عرض الحسابات</button></div>
+    <div id="acout"></div>`;
+  loadReport();
+}
+async function loadReport() {
+  const A = state.acct, out = $('acout'); if (!out) return;
+  const [from, to] = rangeFor(A.mode, A.anchor);
+  out.innerHTML = '<p class="muted">جارٍ التحميل...</p>';
+  try {
+    const r = await rpc('accounts_report', { p_from: from, p_to: to }); r.from = from; r.to = to; state.report = r;
+    const active = r.visits.filter(v => v.status !== 'cancelled');
+    const collected = r.payments.filter(p => !p.voided).reduce((s, p) => s + Number(p.amount), 0);
+    const outstanding = active.reduce((s, v) => s + Number(v.remaining), 0);
+    const byM = { cash: 0, ewallet: 0, instapay: 0, visa: 0 }; r.payments.filter(p => !p.voided).forEach(p => { byM[p.method] = (byM[p.method] || 0) + Number(p.amount); });
+    $('acout').innerHTML = `<div class="card"><h3>من ${fmtDate(from)} إلى ${fmtDate(to)}</h3>
+      <div class="grid"><div class="stat"><b>${money(collected)}</b><span>المحصّل (دفعات الفترة)</span></div>
+        <div class="stat"><b>${money(outstanding)}</b><span>المتبقي على زيارات الفترة</span></div>
+        <div class="stat"><b>${active.length}</b><span>عدد الزيارات</span></div>
+        <div class="stat"><b>${active.filter(v => v.type === 'exam').length}</b><span>كشوف</span></div>
+        <div class="stat"><b>${active.filter(v => v.type === 'consult').length}</b><span>استشارات</span></div>
+        <div class="stat"><b>${new Set(active.map(v => v.patient_no)).size}</b><span>مريضات</span></div></div>
+      <p class="muted">كاش ${money(byM.cash)} · محفظة ${money(byM.ewallet)} · إنستا باي ${money(byM.instapay)}${byM.visa ? ' · فيزا ' + money(byM.visa) : ''}</p>
+      <div class="row noprint"><button class="b ok" data-act="xlsx">تصدير Excel</button><button class="b sec" data-act="print">طباعة / حفظ PDF</button></div></div>
+      <div class="card"><h3>الزيارات والفواتير (${r.visits.length})</h3>
+      ${r.visits.length ? `<div class="tbl"><table><tr><th>التاريخ</th><th>الاسم</th><th>النوع</th><th>القيمة</th><th>المدفوع</th><th>المتبقي</th><th>الحالة</th></tr>
+      ${r.visits.map(v => `<tr data-act="pay" data-id="${v.visit_id}" style="cursor:pointer"><td>${fmtDate(v.visit_date)}</td><td>${esc(v.name)}</td><td>${TYPE[v.type]}</td><td>${money(v.fee)}</td><td>${money(v.paid)}</td><td>${money(v.remaining)}</td><td>${visitStatusLabel(v)}</td></tr>`).join('')}</table></div>
+      <p class="muted noprint">اضغطي على أي صف لفتح فاتورة الزيارة وسجل دفعاتها</p>` : '<p class="muted">لا توجد زيارات في هذه الفترة</p>'}</div>
+      <div class="card"><h3>سجل الدفعات (${r.payments.length})</h3>
+      ${r.payments.length ? `<div class="tbl"><table><tr><th>الوقت</th><th>الاسم</th><th>المبلغ</th><th>الطريقة</th><th>ملاحظة</th></tr>
+      ${r.payments.map(p => `<tr style="${p.voided ? 'opacity:.5;text-decoration:line-through' : ''}"><td>${fmtTime(p.paid_at)}</td><td>${esc(p.name)}</td><td>${money(p.amount)}</td><td>${PAYM[p.method] || ''}${p.kind && p.kind !== 'payment' ? ' · ' + ({ deposit: 'إيداع رصيد', refund: 'إرجاع', withdraw: 'سحب رصيد' }[p.kind] || '') : ''}</td><td>${(p.voided || p.kind !== 'payment') ? esc(p.void_reason || (p.voided ? 'ملغاة' : '')) : ''}</td></tr>`).join('')}</table></div>` : '<p class="muted">لا توجد دفعات</p>'}</div>`;
+  } catch (e) { out.innerHTML = `<div class="error">${esc(errMsg(e))}</div>`; }
+}
+function download(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }
+function exportReport() {
+  const r = state.report; if (!r) { toast('اعرضي الحسابات أولًا', true); return; }
+  const vrows = r.visits.map(v => ({ 'التاريخ': fmtDate(v.visit_date), 'رقم المريضة': v.patient_no, 'الاسم': v.name, 'الهاتف': v.phone, 'النوع': TYPE[v.type], 'رقم الحجز': v.booking_no, 'الحالة': visitStatusLabel(v), 'القيمة': Number(v.fee), 'المدفوع': Number(v.paid), 'المتبقي': Number(v.remaining), 'حالة الدفع': PAYS[v.pay_status], 'مستعجل': v.urgent ? 'نعم' : '', 'مصدر الحجز': v.source === 'phone' ? 'هاتفي' : 'بالمركز' }));
+  const prows = r.payments.filter(p => !p.voided).map(p => ({ 'الوقت': fmtTime(p.paid_at), 'الاسم': p.name, 'رقم الحجز': p.booking_no, 'المبلغ': Number(p.amount), 'الطريقة': PAYM[p.method] || '', 'النوع': ({ deposit: 'إيداع رصيد', refund: 'إرجاع', withdraw: 'سحب رصيد' }[p.kind] || 'دفعة') }));
+  const name = `accounts_${r.from}_${r.to}`;
+  if (window.XLSX) {
+    const wb = XLSX.utils.book_new();
+    const w1 = XLSX.utils.json_to_sheet(vrows), w2 = XLSX.utils.json_to_sheet(prows);
+    w1['!views'] = [{ RTL: true }]; w2['!views'] = [{ RTL: true }];
+    XLSX.utils.book_append_sheet(wb, w1, 'الزيارات'); XLSX.utils.book_append_sheet(wb, w2, 'الدفعات');
+    XLSX.writeFile(wb, name + '.xlsx');
+  } else {   // احتياطي: ملف CSV يفتحه Excel
+    const keys = Object.keys(vrows[0] || { 'لا توجد بيانات': 1 });
+    const csv = '\ufeff' + [keys.join(',')].concat(vrows.map(o => keys.map(k => '"' + String(o[k] ?? '').replace(/"/g, '""') + '"').join(','))).join('\n');
+    download(name + '.csv', new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  }
+}
+
+// ---------- صلاحيات الموظفين (واجهة) ----------
+const PERM_GROUPS = [
+  ['📋 الحجوزات', { book: 'تسجيل حجز جديد', book_urgent: 'تسجيل كشف مستعجل', cancel_visits: 'إلغاء الحجز', postpone: 'تأجيل الحجز لموعد آخر' }],
+  ['🔢 إدارة الأدوار', { queue_arrive: 'تسجيل حضور المريضة', queue_start_finish: 'استدعاء الدور وبدء الكشف وإنهاؤه', queue_skip: 'تخطي الدور', queue_late: 'تسجيل تأخير في الحضور', queue_restore: 'إعادة المريضة لقائمة الانتظار' }],
+  ['👩 المريضات', { view_history: 'فتح ملف المريضة وسجل زياراتها', edit_patients: 'تعديل الاسم والهاتف والملاحظات', edit_pregnancy: 'تعديل حالة الحمل' }],
+  ['📞 قوائم المتابعة', { follow_pregnant: 'قائمة الحوامل المتأخرات', follow_balance: 'قائمة المبالغ المتبقية', follow_absent: 'قائمة الغياب' }],
+  ['💰 المحاسبة', { view_money: 'رؤية المبالغ وإحصائيات اليوم المالية', take_payments: 'تسجيل الدفعات', use_credit: 'الدفع من رصيد المريضة', add_charges: 'إضافة مبلغ على الحساب', credit_add: 'إضافة رصيد للمريضة', edit_fee: 'تعديل قيمة الكشف', manage_refunds: 'إرجاع الأموال وسحب الرصيد' }],
+  ['⚙️ أخرى', { view_reviews: 'رؤية التقييمات وإشعاراتها', send_link: 'نسخ رابط المتابعة وإرسال واتساب' }]];
+const PERM_LABELS = Object.assign({}, ...PERM_GROUPS.map(g => g[1]));
+const PRESETS = {
+  reception: ['👩 موظفة استقبال', ['book', 'book_urgent', 'cancel_visits', 'postpone', 'queue_arrive', 'queue_start_finish', 'queue_skip', 'queue_late', 'queue_restore', 'view_history', 'edit_pregnancy', 'follow_absent', 'take_payments', 'send_link']],
+  assistant: ['🧑‍⚕️ مساعدة (بدون مبالغ)', ['book', 'queue_arrive', 'queue_start_finish', 'queue_skip', 'queue_late', 'queue_restore', 'view_history', 'edit_pregnancy', 'send_link']],
+  cashier: ['💵 محاسبة', ['view_history', 'view_money', 'take_payments', 'use_credit', 'add_charges', 'credit_add', 'follow_balance']],
+  viewer: ['👁️ عرض فقط', ['view_history']],
+  full: ['✅ الكل', Object.keys(Object.assign({}, ...PERM_GROUPS.map(g => g[1])))],
+  none: ['✖️ إلغاء الكل', []]};
+const PERM_DEFAULT = Object.fromEntries(Object.keys(PERM_LABELS).map(k => [k, !['edit_fee', 'manage_refunds', 'view_reviews'].includes(k)]));
+const permBoxes = (perms) => `<div class="row" style="margin:6px 0 10px">${Object.keys(PRESETS).map(k => `<button type="button" class="b sec" data-act="preset" data-p="${k}" style="min-height:38px;padding:2px 10px">${PRESETS[k][0]}</button>`).join('')}</div>` +
+  PERM_GROUPS.map((g, i) => `<div class="card" style="padding:10px;margin-bottom:8px"><div class="row" style="justify-content:space-between;align-items:center"><b>${g[0]}</b><button type="button" class="b sec" data-act="grpall" data-g="${i}" style="min-height:34px;padding:2px 10px">تحديد الكل / إلغاء</button></div>${Object.keys(g[1]).map(k => `<label style="display:flex;align-items:center;gap:8px;padding:5px 0"><input type="checkbox" class="pm" data-k="${k}" data-g="${i}" style="width:24px;min-height:24px" ${perms[k] ? 'checked' : ''}> ${g[1][k]}</label>`).join('')}</div>`).join('');
+const readPerms = (root) => { const o = {}; root.querySelectorAll('.pm').forEach(c => { o[c.dataset.k] = c.checked; }); return o; };
+async function callFn(body) {
+  const { data, error } = await sb.functions.invoke('create-staff', { body });
+  if (error) { let m = error.message; try { const j = await error.context.json(); if (j && j.error) m = j.error; } catch (_) {} throw new Error(m + ' (تأكدي من نشر دالة create-staff)'); }
+  if (data && data.error) throw new Error(data.error);
+  return data;
+}
+
+// ---------- الإدارة ----------
+async function renderAdmin() {
+  $('main').innerHTML = head('admin') + '<p class="muted">جارٍ التحميل...</p>';
+  const showBk = !!state.ctx.is_owner;
+  let bk = null; if (showBk) { try { bk = await q(sb.from('backup_status').select('*').eq('id', 1).single()); } catch (e) {} }
+  let bkHtml = '';
+  if (!showBk) { /* backup banner: owner account only */ }
+  else if (!bk || !bk.last_backup_at) bkHtml = '<div class="error" style="margin:0">⚠️ لم تتم أي نسخة احتياطية على Drive بعد. راجعي إعداد سكربت النسخ.</div>';
+  else {
+    const old = (Date.now() - new Date(bk.last_backup_at).getTime()) / 3600000 > 36;
+    bkHtml = `<div class="${old ? 'error' : 'card'}" style="margin:0">${old ? '⚠️ آخر نسخة احتياطية قديمة! راجعي سكربت Drive' : '✅ النسخ الاحتياطي يعمل'}<br><span class="muted">آخر نسخة: ${fmtTime(bk.last_backup_at)} · ${bk.patients_count} مريضة · ${bk.visits_count} زيارة · ${bk.payments_count} دفعة</span></div>`;
+  }
+  await refreshUnread();
+  const un = state.unread;
+  const item = (t) => `<button class="card" data-tab="${t}" style="width:100%;text-align:right;font:inherit;cursor:pointer;display:flex;align-items:center;gap:12px;border-right:6px solid ${TABS[t][2]}"><span style="font-size:30px">${TABS[t][0]}</span><b style="font-size:18px">${TABS[t][1]}</b>${t === 'reviews' && un > 0 ? `<span class="nbadge" style="position:static;margin-right:auto">${un}</span>` : ''}</button>`;
+  const alertBox = un > 0 ? `<button class="card" data-tab="reviews" style="width:100%;text-align:right;font:inherit;cursor:pointer;background:#fffaf0;border:2px solid #e0a800;margin-bottom:12px">🔔 <b>تنبيه: ${un} تقييم جديد من المريضات</b><br><span class="muted">اضغطي لمشاهدة التقييمات</span></button>` : '';
+  $('main').innerHTML = head('admin') + alertBox + (showBk ? `<h3>النسخ الاحتياطي (Google Drive)</h3><div style="margin-bottom:14px">${bkHtml}</div>` : '') + SUB.filter(t => t !== 'clinics' || state.ctx.is_owner).map(item).join('');
+}
+
+// ---------- الموظفون ----------
+async function renderStaff() {
+  $('main').innerHTML = head('staff') + '<p class="muted">جارٍ التحميل...</p>';
+  try {
+    const list = await q(sb.from('profiles').select('id, full_name, email, role, active, permissions, created_at').order('created_at'));
+    state.staff = list; state.staffMap = {}; list.forEach(u => { state.staffMap[u.id] = u; });
+    $('main').innerHTML = head('staff') + `<button class="btn" data-act="staffadd" style="margin-bottom:12px;background:#4a5568">➕ إضافة موظف</button>` +
+      list.map(u => `<div class="card pick"><div><b>${esc(u.full_name || '(بدون اسم)')}</b> <span class="badge">${u.role === 'admin' ? 'مدير' : 'موظف'}</span> ${u.active ? '' : '<span class="chip cancelled">موقوف</span>'}<br><span class="muted ltr">${esc(u.email || '')}</span></div><button class="b" data-act="staffedit" data-id="${u.id}">تعديل</button></div>`).join('');
+  } catch (e) { $('main').innerHTML = head('staff') + `<div class="error">${esc(errMsg(e))}</div>`; }
+}
+function openStaffAdd() {
+  sheet(`<h2>إضافة موظف</h2><form data-form="staffnew">
+    <div class="field"><label>الاسم</label><input id="sn" required></div>
+    <div class="field"><label>البريد الإلكتروني (لتسجيل الدخول)</label><input id="se" class="ltr" type="email" required></div>
+    <div class="field"><label>كلمة المرور (8 أحرف على الأقل)</label><input id="sp" class="ltr" minlength="8" required></div>
+    <h3>الصلاحيات</h3>${permBoxes(PERM_DEFAULT)}
+    <button class="btn" style="margin-top:8px">إنشاء الحساب</button></form>
+    <button class="btn sec" data-act="close" style="margin-top:8px">إلغاء</button>`);
+}
+function openStaffEdit(id) {
+  const u = state.staffMap[id]; if (!u) return;
+  const me = u.id === state.user.id;
+  sheet(`<h2>${esc(u.full_name || u.email)}</h2><p class="muted ltr">${esc(u.email || '')}</p>
+    <form data-form="staffedit" data-id="${u.id}">
+      <div class="field"><label>الاسم</label><input id="sen" value="${esc(u.full_name)}" required></div>
+      <div class="field"><label>الدور</label><select id="ser" ${me ? 'disabled' : ''}><option value="receptionist" ${u.role === 'receptionist' ? 'selected' : ''}>موظف استقبال</option><option value="admin" ${u.role === 'admin' ? 'selected' : ''}>مدير (كل الصلاحيات)</option></select></div>
+      <label style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><input type="checkbox" id="sea" style="width:24px;min-height:24px" ${u.active ? 'checked' : ''} ${me ? 'disabled' : ''}> الحساب مفعّل</label>
+      <h3>الصلاحيات</h3>${u.role === 'admin' ? '<p class="muted">المدير لديه كل الصلاحيات تلقائيًا (تُطبَّق هذه الخيارات فقط لو خُفّض لموظف).</p>' : ''}${permBoxes(u.permissions || {})}
+      <button class="btn" style="margin-top:8px">حفظ</button></form>
+    <form data-form="staffpw" data-id="${u.id}" style="margin-top:16px"><h3>كلمة مرور جديدة</h3>
+      <div class="row" style="flex-wrap:nowrap"><input id="spw" class="ltr" minlength="8" placeholder="8 أحرف على الأقل" required><button class="b sec" style="min-width:90px">تغيير</button></div></form>
+    <button class="btn sec" data-act="close" style="margin-top:12px">إغلاق</button>`);
+}
+
+// ---------- سجل العمليات ----------
+const AUD_TABLES = { patients: 'المريضات', visits: 'الحجوزات', payments: 'الدفعات', visit_adjustments: 'الإضافات والمرتجعات', credit_ledger: 'رصيد المريضات', profiles: 'الموظفون', clinic_settings: 'الأسعار', weekly_schedule: 'مواعيد العمل', schedule_exceptions: 'الإجازات', doctor_status: 'حالة الدكتورة' };
+const FLD = { full_name: 'الاسم', phone: 'الهاتف', phone2: 'هاتف آخر', admin_notes: 'ملاحظات', status: 'الحالة', fee: 'القيمة', visit_date: 'تاريخ الزيارة', queue_no: 'رقم الدور', visit_type: 'النوع', pregnancy_status: 'الحمل', amount: 'المبلغ', method: 'طريقة الدفع', voided_at: 'إلغاء الدفعة', void_reason: 'سبب الإلغاء', role: 'الدور الوظيفي', active: 'مفعّل', arrived: 'وصول الدكتورة', is_open: 'يوم عمل', start_time: 'من', end_time: 'إلى', postponed_to_date: 'مؤجل إلى', kind: 'النوع', exc_date: 'التاريخ', note: 'ملاحظة', email: 'البريد', late: 'متأخر', is_urgent: 'مستعجل', booking_source: 'مصدر الحجز', exam_fee: 'سعر الكشف', consult_fee: 'سعر الاستشارة', urgent_fee: 'سعر المستعجل', reason: 'السبب' };
+const AUD_SKIP = new Set(['updated_at', 'arrived_at', 'started_at', 'finished_at', 'link_closed_at', 'tracking_token', 'postponed_to', 'postponed_from', 'postponed_from_date', 'status_date', 'updated_by', 'voided_by', 'phone_norm', 'created_by', 'paid_at', 'created_at', 'reception_started_at', 'work_ended_at', 'sort_key', 'clinic_id', 'current_clinic_id', 'next_patient_no', 'next_booking_no', 'is_owner']);
+function fv(k, v) {
+  if (v === null || v === undefined || v === '') return '—';
+  if (k === 'status') return STATUS[v] || v;
+  if (k === 'visit_type') return TYPE[v] || v;
+  if (k === 'method') return PAYM[v] || v;
+  if (k === 'pregnancy_status') return PREG[v] || v;
+  if (k === 'role') return v === 'admin' ? 'مدير' : 'موظف استقبال';
+  if (typeof v === 'boolean') return v ? 'نعم' : 'لا';
+  if (typeof v === 'object') return 'تعديل';
+  if (typeof v === 'string' && /^\d{4}-\d\d-\d\dT/.test(v)) return fmtTime(v);
+  if (typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v)) return fmtDate(v);
+  return String(v);
+}
+function changes(r) {
+  const o = r.old_data || {}, n = r.new_data || {}, out = [];
+  Array.from(new Set(Object.keys(o).concat(Object.keys(n)))).forEach(k => {
+    if (AUD_SKIP.has(k) || JSON.stringify(o[k]) === JSON.stringify(n[k])) return;
+    if (k === 'permissions') {
+      const po = o[k] || {}, pn = n[k] || {};
+      Object.keys(PERM_LABELS).forEach(pk => { if (!!po[pk] !== !!pn[pk]) out.push(`صلاحية «${PERM_LABELS[pk]}»: ${po[pk] ? 'نعم' : 'لا'} ← ${pn[pk] ? 'نعم' : 'لا'}`); });
+      return;
+    }
+    out.push(`${FLD[k] || k}: ${fv(k, o[k])} ← ${fv(k, n[k])}`);
+  });
+  return out;
+}
+function auditTitle(r, ctx) {
+  const t = r.table_name, n = r.new_data || {}, ins = r.action === 'INSERT';
+  const vinfo = (id) => { const v = ctx.visits[id]; return v ? `${v.name} (دور ${qn(v.queue_no)} · ${fmtDate(v.visit_date)})` : ''; };
+  if (t === 'patients') return ins ? `تسجيل مريضة جديدة: ${n.full_name}` : `تعديل بيانات مريضة: ${ctx.patients[r.record_id] || ''}`;
+  if (t === 'visits') return ins ? `حجز جديد: ${ctx.patients[n.patient_id] || ''} (${n.is_urgent ? 'مستعجل' : 'دور ' + qn(n.queue_no)} · ${fmtDate(n.visit_date)})` : `تعديل حجز: ${vinfo(r.record_id)}`;
+  if (t === 'payments') { const vid = n.visit_id || (ctx.payments[r.record_id] || {}).visit_id; return ins ? `تسجيل دفعة ${money(n.amount)} (${PAYM[n.method] || ''}) — ${vinfo(vid)}` : `تعديل دفعة — ${vinfo(vid)}`; }
+  if (t === 'profiles') return ins ? 'إنشاء حساب موظف' : `تعديل حساب موظف: ${(state.staffMap[r.record_id] || {}).full_name || ''}`;
+  if (t === 'weekly_schedule') return `تعديل مواعيد يوم ${DAYS[Number(r.record_id)] || ''}`;
+  if (t === 'schedule_exceptions') return 'إجازة / يوم عمل استثنائي';
+  if (t === 'visit_adjustments') return ins ? `${n.kind === 'charge' ? 'إضافة على الحساب' : 'إرجاع مبلغ'} ${money(n.amount)} — ${n.reason}` : 'تعديل مالي';
+  if (t === 'credit_ledger') return `رصيد مريضة: ${({ deposit: 'إيداع', use: 'استخدام', withdraw: 'سحب', refund_in: 'إرجاع إلى الرصيد', void_return: 'إرجاع بعد إلغاء دفعة' }[n.kind] || '')} ${money(Math.abs(n.amount))}`;
+  if (t === 'clinic_settings') return 'تعديل أسعار الكشف';
+  if (t === 'doctor_status') return 'تغيير حالة الدكتورة';
+  return t;
+}
+async function auditContext(rows) {
+  const pids = new Set(), vids = new Set(), payids = new Set(), ctx = { patients: {}, visits: {}, payments: {} };
+  rows.forEach(r => {
+    const n = r.new_data || {};
+    if (r.table_name === 'patients') pids.add(r.record_id);
+    if (r.table_name === 'visits') { vids.add(r.record_id); if (n.patient_id) pids.add(n.patient_id); }
+    if (r.table_name === 'payments') { if (n.visit_id) vids.add(n.visit_id); else payids.add(r.record_id); }
+  });
+  if (payids.size) (await q(sb.from('payments').select('id, visit_id').in('id', Array.from(payids)))).forEach(p => { ctx.payments[p.id] = p; vids.add(p.visit_id); });
+  if (vids.size) (await q(sb.from('visits').select('id, queue_no, visit_date, patients(full_name)').in('id', Array.from(vids)))).forEach(v => { ctx.visits[v.id] = { name: v.patients.full_name, queue_no: v.queue_no, visit_date: v.visit_date }; });
+  if (pids.size) (await q(sb.from('patients').select('id, full_name').in('id', Array.from(pids)))).forEach(p => { ctx.patients[p.id] = p.full_name; });
+  return ctx;
+}
+async function renderAudit() {
+  $('main').innerHTML = head('audit', 'للمدير فقط') + '<p class="muted">جارٍ التحميل...</p>';
+  try { state.staff = await q(sb.from('profiles').select('id, full_name, email, role, active, permissions, created_at').order('created_at')); state.staffMap = {}; state.staff.forEach(u => { state.staffMap[u.id] = u; }); } catch (e) {}
+  const A = state.audit;
+  $('main').innerHTML = head('audit', 'للمدير فقط') + `<div class="card noprint">
+    <div class="row" style="flex-wrap:nowrap"><div class="field" style="flex:1"><label>من</label><input type="date" id="auf" value="${A.from}"></div><div class="field" style="flex:1"><label>إلى</label><input type="date" id="aut" value="${A.to}"></div></div>
+    <div class="field"><label>القسم</label><select id="aus"><option value="">الكل</option>${Object.keys(AUD_TABLES).map(k => `<option value="${k}" ${A.table === k ? 'selected' : ''}>${AUD_TABLES[k]}</option>`).join('')}</select></div>
+    <div class="field"><label>الموظف</label><select id="aua"><option value="">الكل</option>${state.staff.map(u => `<option value="${u.id}" ${A.actor === u.id ? 'selected' : ''}>${esc(u.full_name || u.email)}</option>`).join('')}</select></div>
+    <button class="btn" data-act="audload" style="background:#4a5568">عرض السجل</button></div><div id="audout"></div>`;
+  loadAudit(true);
+}
+async function loadAudit(reset) {
+  const A = state.audit, out = $('audout'); if (!out) return;
+  if (reset) { A.rows = []; A.before = null; A.ctx = { patients: {}, visits: {}, payments: {} }; out.innerHTML = '<p class="muted">جارٍ التحميل...</p>'; }
+  try {
+    const rows = await rpc('audit_search', { p_from: A.from, p_to: A.to, p_table: A.table || null, p_actor: A.actor || null, p_before: A.before, p_limit: 60 });
+    const c = await auditContext(rows);
+    Object.assign(A.ctx.patients, c.patients); Object.assign(A.ctx.visits, c.visits); Object.assign(A.ctx.payments, c.payments);
+    A.more = rows.length === 60; if (rows.length) A.before = rows[rows.length - 1].id;
+    A.rows = A.rows.concat(rows); paintAudit();
+  } catch (e) { out.innerHTML = `<div class="error">${esc(errMsg(e))}</div>`; }
+}
+function paintAudit() {
+  const A = state.audit, out = $('audout'); if (!out) return;
+  out.innerHTML = (A.rows.length ? A.rows.map(r => {
+    const u = r.actor ? (state.staffMap[r.actor] || {}) : null;
+    const who = r.actor ? (u.full_name || u.email || 'حساب محذوف') : 'النظام';
+    const ch = r.action === 'UPDATE' ? changes(r) : [];
+    return `<div class="card"><div class="muted">${fmtTime(r.at)} · <b>${esc(who)}</b></div><div><b>${esc(auditTitle(r, A.ctx))}</b></div>${ch.map(c => `<div class="muted">• ${esc(c)}</div>`).join('')}</div>`;
+  }).join('') : '<div class="card muted">لا توجد عمليات في هذه الفترة</div>') + (A.more ? '<button class="btn sec" data-act="audmore">تحميل المزيد</button>' : '');
+}
+
+// ---------- قائمة المتابعة ----------
+const FU_KINDS = { pregnant: ['🤰', 'حوامل لم يزرن منذ فترة', 'follow_pregnant'], balance: ['💵', 'مبالغ متبقية', 'follow_balance'], absent: ['🚫', 'غياب (حجوزات سابقة لم تكتمل)', 'follow_absent'] };
+const telHref = (p) => 'tel:' + String(p || '').replace(/[^\d+]/g, '');
+async function renderFollow() {
+  const kinds = Object.keys(FU_KINDS).filter(k => can(FU_KINDS[k][2]));
+  if (!kinds.length) { $('main').innerHTML = head('followup') + '<div class="card muted">لا توجد قوائم متاحة لصلاحياتك</div>'; return; }
+  if (!state.fu.kind || !kinds.includes(state.fu.kind)) state.fu.kind = kinds[0];
+  $('main').innerHTML = head('followup') + `<div class="chips">${kinds.map(k => `<button data-act="fukind" data-k="${k}" class="${state.fu.kind === k ? 'on' : ''}">${FU_KINDS[k][0]} ${FU_KINDS[k][1]}</button>`).join('')}</div>
+    ${state.fu.kind === 'pregnant' ? `<div class="field"><label>لم تزر العيادة منذ</label><select id="fud">${[14, 30, 45, 60, 90].map(n => `<option value="${n}" ${state.fu.days === n ? 'selected' : ''}>${n} يومًا</option>`).join('')}</select></div>` : ''}
+    <div id="fulist"><p class="muted">جارٍ التحميل...</p></div>`;
+  loadFollow();
+}
+async function loadFollow() {
+  const out = $('fulist'); if (!out) return;
+  try {
+    const list = await rpc('followup_list', { p_kind: state.fu.kind, p_days: state.fu.days });
+    state.fu.list = list;
+    out.innerHTML = list.length ? list.map(fuCard).join('') : '<div class="card muted">لا يوجد أحد في هذه القائمة 🎉</div>';
+  } catch (e) { out.innerHTML = `<div class="error">${esc(errMsg(e))}</div>`; }
+}
+function fuCard(x, i) {
+  const k = state.fu.kind;
+  let info = '', btns = '';
+  if (k === 'pregnant') { info = `آخر زيارة ${fmtDate(x.last_visit)} (منذ ${x.days_since} يومًا)`; if (can('book')) btns += `<button class="b ok" data-act="fubook" data-i="${i}">حجز موعد</button>`; if (can('view_history')) btns += `<button class="b sec" data-act="profile" data-pid="${x.patient_id}">ملف المريضة</button>`; }
+  if (k === 'balance') { info = `زيارة ${fmtDate(x.visit_date)} · المتبقي <b>${money(x.remaining)}</b> من ${money(x.fee)}`; btns += `<button class="b ok" data-act="pay" data-id="${x.visit_id}">الحساب</button>`; }
+  if (k === 'absent') { info = `${dayName(x.visit_date)} ${fmtDate(x.visit_date)} · دور ${qn(x.queue_no)} · ${STATUS[x.status]}`; if (can('postpone')) btns += `<button class="b warn" data-act="fupost" data-i="${i}">تأجيل لموعد آخر</button>`; if (can('cancel_visits')) btns += `<button class="b danger" data-act="fucancel" data-i="${i}">إلغاء الحجز</button>`; }
+  btns = `<a class="b" href="${esc(telHref(x.phone))}">📞 اتصال</a><button class="b sec" data-act="fuwa" data-i="${i}">واتساب</button>` + btns;
+  return `<div class="card"><div class="vname">${esc(x.name)}</div><div class="muted">${esc(x.phone)}</div><div style="margin:4px 0 8px">${info}</div><div class="row">${btns}</div></div>`;
+}
+function fuMessage(x) {
+  const k = state.fu.kind;
+  if (k === 'pregnant') return `أهلًا ${x.name}، نطمئن عليكِ 💜 يسعدنا حجز موعد متابعة معنا.`;
+  if (k === 'balance') return `أهلًا ${x.name}، تذكير بوجود مبلغ متبقي ${x.remaining} جنيه من زيارة ${fmtDate(x.visit_date)}.`;
+  return `أهلًا ${x.name}، لم نتمكن من رؤيتك في موعدك يوم ${fmtDate(x.visit_date)}، هل تودين تحديد موعد جديد؟`;
+}
+
+// ---------- الأسعار (للمدير) ----------
+function renderSettings() {
+  const st = state.settings;
+  $('main').innerHTML = head('settings', state.ctx.clinic_name || '') + `<div class="card"><h3>أسعار الكشف</h3>
+    <p class="muted">تُطبَّق تلقائيًا عند الحجز، وتغييرها لا يؤثر على الحجوزات السابقة.</p>
+    <form data-form="settings">
+      <div class="field"><label>سعر الكشف (جنيه)</label><input id="sx" type="number" min="0" step="1" value="${st.exam_fee}" inputmode="numeric"></div>
+      <div class="field"><label>سعر الاستشارة (جنيه)</label><input id="sc" type="number" min="0" step="1" value="${st.consult_fee}" inputmode="numeric"></div>
+      <div class="field"><label>سعر الكشف المستعجل (جنيه)</label><input id="su" type="number" min="0" step="1" value="${st.urgent_fee}" inputmode="numeric"></div>
+      <button class="btn" style="background:#4a5568">حفظ الأسعار</button></form></div>`;
+}
+function renderScreenSet() {
+  $('main').innerHTML = head('screenset') + '<div class="card" id="scrcard"><p class="muted">جارٍ التحميل...</p></div>';
+  loadScreenCard();
+}
+const SCR_BOXES = [['current', 'الدور الحالي'], ['next', 'الدور التالي'], ['present', 'عدد الحاضرات'], ['absent', 'عدد من لم يحضرن بعد'], ['late', 'المتأخرات وأرقامهن']];
+const scrUrl = () => new URL('screen.html', location.href).href.split('#')[0].split('?')[0] + '#' + state.scr.key;
+async function loadScreenCard() {
+  const box = $('scrcard'); if (!box) return;
+  try {
+    state.scr = await rpc('get_screen_settings'); const c = state.scr.settings;
+    box.innerHTML = `<p class="muted">رابط الشاشة للتليفزيون. أرقام فقط بدون أسماء.</p>
+      <div class="card" style="background:#faf3fc;word-break:break-all;direction:ltr;text-align:left;font-size:14px">${esc(scrUrl())}</div>
+      <div class="row" style="margin-bottom:10px"><button class="b ok" data-act="scropen">فتح الشاشة</button><button class="b sec" data-act="scrcopy">نسخ الرابط</button><button class="b danger" data-act="scrregen">تغيير الرابط</button></div>
+      <h3 style="margin-top:12px">الخانات المعروضة</h3>
+      ${SCR_BOXES.map(([k, l]) => `<label style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:12px;margin-bottom:8px"><input type="checkbox" data-scr="${k}" ${c[k] !== false ? 'checked' : ''} style="width:24px;min-height:24px"> <b>${l}</b></label>`).join('')}
+      <p class="muted">الخانة المخفية تختفي من الشاشة والباقي يكبر ليملأ المكان.</p>`;
+  } catch (e) { box.innerHTML = `<div class="error">${esc(errMsg(e))}</div>`; }
+}
+
+// ---------- العيادات (لصاحب النظام فقط) ----------
+async function renderClinics() {
+  $('main').innerHTML = head('clinics', 'لصاحب النظام فقط') + '<p class="muted">جارٍ التحميل...</p>';
+  try {
+    const list = await rpc('owner_overview'); state.clinicList = list;
+    $('main').innerHTML = head('clinics', 'لصاحب النظام فقط') + `<button class="btn" data-act="clinicadd" style="margin-bottom:12px;background:#4a5568">➕ إضافة عيادة جديدة</button>` +
+      list.map(c => `<div class="card"><div><b style="font-size:18px">${esc(c.name)}</b> ${c.active ? '' : '<span class="chip cancelled">موقوفة</span>'} ${c.id === state.ctx.clinic_id ? '<span class="badge">الحالية</span>' : ''}<br><span class="muted">${esc(c.doctor_name || '')}</span></div>
+        <div class="grid" style="margin:8px 0"><div class="stat"><b>${c.today_total}</b><span>حجوزات اليوم</span></div><div class="stat"><b>${c.today_finished}</b><span>انتهى الكشف</span></div><div class="stat"><b>${money(c.today_collected)}</b><span>المحصّل اليوم</span></div><div class="stat"><b>${c.patients}</b><span>مريضة</span></div><div class="stat"><b>${c.staff}</b><span>موظف</span></div><div class="stat"><b>${c.doctor_arrived ? '🟢' : '🔴'}</b><span>الدكتورة</span></div></div>
+        <div class="row"><button class="b" data-act="clinicenter" data-id="${c.id}">دخول العيادة</button><button class="b sec" data-act="clinicedit" data-id="${c.id}">تعديل</button></div></div>`).join('');
+  } catch (e) { $('main').innerHTML = head('clinics') + `<div class="error">${esc(errMsg(e))}</div>`; }
+}
+function openClinicAdd() {
+  sheet(`<h2>إضافة عيادة جديدة</h2><p class="muted">عيادة منفصلة تمامًا: بياناتها وموظفوها وأرقامها لا علاقة لها بأي عيادة أخرى.</p>
+    <form data-form="clinicnew">
+      <div class="field"><label>اسم العيادة</label><input id="kn" required></div>
+      <div class="field"><label>اسم الدكتورة (اختياري)</label><input id="kd"></div>
+      <h3>حساب مدير العيادة</h3>
+      <div class="field"><label>اسم المدير</label><input id="ka" required></div>
+      <div class="field"><label>البريد الإلكتروني</label><input id="ke" class="ltr" type="email" required></div>
+      <div class="field"><label>كلمة المرور (8 أحرف على الأقل)</label><input id="kp" class="ltr" minlength="8" required></div>
+      <button class="btn" style="background:#4a5568">إنشاء العيادة</button></form>
+    <button class="btn sec" data-act="close" style="margin-top:8px">إلغاء</button>`);
+}
+function openClinicEdit(id) {
+  const c = (state.clinicList || []).find(x => x.id === id); if (!c) return;
+  sheet(`<h2>تعديل العيادة</h2><form data-form="clinicedit" data-id="${id}">
+    <div class="field"><label>اسم العيادة</label><input id="kn" value="${esc(c.name)}" required></div>
+    <div class="field"><label>اسم الدكتورة</label><input id="kd" value="${esc(c.doctor_name || '')}"></div>
+    <label style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><input type="checkbox" id="kact" style="width:24px;min-height:24px" ${c.active ? 'checked' : ''}> العيادة مفعّلة (إيقافها يمنع موظفيها من الدخول)</label>
+    <button class="btn" style="background:#4a5568">حفظ</button></form>
+    <button class="btn sec" data-act="close" style="margin-top:8px">إغلاق</button>`);
+}
+
+// ---------- إلغاء حجز مدفوع: إرجاع أو رصيد ----------
+async function cancelAskPaid(id, name, from) {
+  if (!can('manage_refunds')) return false;
+  let a = null; try { a = await q(sb.from('visit_accounts').select('*').eq('visit_id', id).single()); } catch (e) { return false; }
+  const paid = Number(a && a.paid) || 0; if (paid <= 0) return false;
+  sheet(`<h2>إلغاء حجز مدفوع</h2>${name ? `<p><b>${esc(name)}</b></p>` : ''}
+    <div class="card" style="background:#faf3fc">المدفوع: <b>${money(paid)}</b><br><span class="muted">اختاري ما يحدث للمبلغ عند الإلغاء</span></div>
+    <form data-form="cancelpaid" data-id="${id}" data-paid="${paid}" data-from="${from || ''}">
+      <div class="field"><label><input style="width:20px;height:20px;padding:0;margin:0 0 0 8px;display:inline-block;vertical-align:middle" type="radio" name="cpk" value="refund" checked> ↩️ إرجاع المبلغ للمريضة</label></div>
+      <div class="field" id="cpmwrap"><label>طريقة الإرجاع</label><select id="cpm"><option value="cash">كاش</option><option value="ewallet">محفظة إلكترونية</option><option value="instapay">إنستا باي</option></select></div>
+      <div class="field"><label><input style="width:20px;height:20px;padding:0;margin:0 0 0 8px;display:inline-block;vertical-align:middle" type="radio" name="cpk" value="credit"> 💳 إضافة المبلغ لرصيد المريضة لكشف آخر</label></div>
+      <button class="btn" style="background:#d64545">تأكيد إلغاء الحجز</button></form>
+    <button class="btn sec" data-act="close" style="margin-top:8px">رجوع</button>`);
+  const updM = () => { $('cpmwrap').style.display = document.querySelector('input[name=cpk]:checked').value === 'refund' ? '' : 'none'; };
+  document.querySelectorAll('input[name=cpk]').forEach(r => r.addEventListener('change', updM));
+  return true;
+}
+
+// ---------- التقييمات ----------
+async function refreshUnread() { try { state.unread = can('view_reviews') ? Number(await rpc('unread_reviews')) : 0; } catch (e) { state.unread = 0; } renderNav(); }
+function onNewReview() {
+  if (!can('view_reviews')) return;
+  toast('⭐ وصل تقييم جديد من إحدى المريضات');
+  refreshUnread(); if (state.tab === 'reviews') renderReviews();
+}
+const starsTxt = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+async function renderReviews() {
+  $('main').innerHTML = head('reviews') + '<p class="muted">جارٍ التحميل...</p>';
+  try {
+    const r = await rpc('list_reviews', { p_limit: 100, p_before: null });
+    $('main').innerHTML = head('reviews', `${r.count} تقييم`) + `<div class="card" style="text-align:center"><div style="font-size:34px;color:#e0a800">${r.avg ? starsTxt(Math.round(r.avg)) : '☆☆☆☆☆'}</div><b style="font-size:22px">${r.avg ?? '-'}</b> <span class="muted">من 5 · ${r.count} تقييم</span></div>
+      ${r.unread > 0 ? `<button class="btn sec" data-act="revread" style="margin-bottom:10px">✔️ تحديد الكل كمقروء (${r.unread})</button>` : ''}
+      ${r.items.length ? r.items.map(x => `<div class="card" style="${x.is_read ? '' : 'border:2px solid #e0a800;background:#fffaf0'}"><div style="color:#e0a800;font-size:20px">${starsTxt(x.rating)} ${x.is_read ? '' : '<span class="chip waiting">جديد</span>'}</div><div><b>${esc(x.name)}</b> <span class="muted">· زيارة ${fmtDate(x.visit_date)} · ${fmtTime(x.created_at)}</span></div>${x.comment ? `<div style="margin-top:6px;white-space:pre-wrap">${esc(x.comment)}</div>` : '<div class="muted">بدون تعليق</div>'}</div>`).join('') : '<div class="card muted">لا توجد تقييمات بعد</div>'}`;
+  } catch (e) { $('main').innerHTML = head('reviews') + `<div class="error">${esc(errMsg(e))}</div>`; }
+}
+
+// ---------- النافذة المنبثقة ----------
+function sheet(html) { $('sheet').innerHTML = html; $('modal').classList.remove('hidden'); }
+function closeModal() {
+  $('modal').classList.add('hidden'); state.modalVisit = null; sheetDirty = false;
+  if (state.tab === 'today') renderToday(true); else if (state.tab === 'accounts') loadReport(); else if (state.tab === 'followup') loadFollow(); else if (state.tab === 'staff') renderStaff();
+}
+$('modal').addEventListener('click', (e) => { if (e.target === $('modal')) closeModal(); });
+$('sheet').addEventListener('input', () => { sheetDirty = true; });
+$('sheet').addEventListener('change', () => { sheetDirty = true; });
+
+// ---------- الأحداث ----------
+let busy = false;
+document.addEventListener('click', async (e) => {
+  const tabBtn = e.target.closest('[data-tab]'); if (tabBtn) { go(tabBtn.dataset.tab); return; }
+  const el = e.target.closest('[data-act]'); if (!el || busy) return;
+  const act = el.dataset.act, id = el.dataset.id;
+  busy = true; if (el.tagName === 'BUTTON') el.disabled = true;
+  try {
+    if (act === 'close') closeModal();
+    else if (act === 'sec') { state.sec = el.dataset.s; paintToday(); }
+    else if (act === 'flt') { state.filter = el.dataset.f; paintToday(); }
+    else if (act === 'status') {
+      const to = el.dataset.to;
+      if (to === 'cancelled') { if (await cancelAskPaid(id)) return; if (!confirm('هل أنتِ متأكدة من إلغاء الحجز؟')) return; }
+      await rpc('set_visit_status', { p_visit_id: id, p_new: to }); await renderToday(true);
+    }
+    else if (act === 'postpone') openPostpone(id);
+    else if (act === 'qdate') { const inp = $('ppd'); if (inp) { inp.value = el.dataset.d; sheetDirty = true; } }
+    else if (act === 'renum') {
+      if (!confirm('إعادة ترقيم اليوم من 1 بالترتيب الحالي؟ الأرقام تنزل بس، ومحدش بيتأخر دوره.')) return;
+      const r = await rpc('renumber_day', { p_date: state.date });
+      toast(`تم إعادة الترقيم ✅${r && r.changed ? ' (' + r.changed + ' حجز اتغير رقمه)' : ''}`);
+      await loadDayVisits(); await openOrder();
+    }
+    else if (act === 'vmenu') openVMenu(id);
+    else if (act === 'edtime') openEdTime(id);
+    else if (act === 'edtype') openEdType(id);
+    else if (act === 'callnext') await openCall();
+    else if (act === 'scropen') window.open(scrUrl(), '_blank', 'noopener');
+    else if (act === 'scrcopy') { try { await navigator.clipboard.writeText(scrUrl()); toast('تم نسخ الرابط ✅'); } catch (e) { prompt('انسخي الرابط:', scrUrl()); } }
+    else if (act === 'scrregen') { if (!confirm('تغيير الرابط؟ الرابط القديم هيقف وهتحتاجي تفتحي الجديد على الشاشة.')) return; const k = await rpc('regen_screen_key'); state.scr.key = k; await loadScreenCard(); toast('تم تغيير الرابط ✅'); }
+    else if (act === 'doctor') { await rpc('set_doctor_status', { p_event: el.dataset.ev }); await renderToday(true); }
+    else if (act === 'pay') { await openPay(id); }
+    else if (act === 'profile') { await openProfile(el.dataset.pid); }
+    else if (act === 'wa') {
+      const v = state.visits.find(x => x.id === id); if (!v) return;
+      const link = v.link_closed_at ? '' : ` لمتابعة دورك: ${trackUrl(v)}`;
+      window.open(waLink(v.patients.phone, `أهلًا ${v.patients.full_name}، تم تأكيد حجزك يوم ${fmtDate(v.visit_date)}. رقم دورك: ${qn(v.queue_no)}.${link}`), '_blank', 'noopener');
+    }
+    else if (act === 'order') { await openOrder(); }
+    else if (act === 'mv') { await rpc('move_visit', { p_visit_id: id, p_dir: Number(el.dataset.dir) }); await openOrder(); }
+    else if (act === 'sortt') { await rpc('sort_day_by_time', { p_date: state.date }); toast('تم الترتيب حسب الوقت المطلوب ✅'); await openOrder(); }
+    else if (act === 'bulk') { await openBulk(); }
+    else if (act === 'bulkwa') {
+      const v = state.visits.find(x => x.id === id); if (!v) return; state.sent = state.sent || {}; state.sent[id] = true;
+      window.open(waLink(v.patients.phone, bulkMsg(v)), '_blank', 'noopener'); await openBulk(true);
+    }
+    else if (act === 'copylink') {
+      const v = state.visits.find(x => x.id === id); if (!v) return;
+      toast((await copyText(trackUrl(v))) ? 'تم نسخ رابط المتابعة ✅' : 'تعذر النسخ تلقائيًا', false);
+    }
+    else if (act === 'bsearch' || act === 'psearch') {
+      const box = $(act === 'bsearch' ? 'bq' : 'pq'), out = $(act === 'bsearch' ? 'bres' : 'pres');
+      out.innerHTML = '<p class="muted">جارٍ البحث...</p>';
+      const list = await rpc('search_patients', { p_q: box.value });
+      state.found = list; out.innerHTML = patientRows(list, act === 'bsearch' ? 'pickpat' : 'profile');
+    }
+    else if (act === 'pickpat') { state.picked = (state.found || []).find(p => p.id === el.dataset.pid) || null; renderBook(); }
+    else if (act === 'unpick') { state.picked = null; renderBook(); }
+    else if (act === 'void') {
+      const reason = prompt('سبب إلغاء الدفعة:'); if (!reason) return;
+      await rpc('void_payment', { p_payment_id: el.dataset.pid, p_reason: reason }); toast('تم إلغاء الدفعة'); await openPay(state.modalVisit);
+    }
+    else if (act === 'savewk') {
+      const row = document.querySelector(`[data-row="${el.dataset.wd}"]`);
+      const open = row.querySelector('.wo').checked, s = row.querySelector('.ws').value, en = row.querySelector('.we').value;
+      if (open && (!s || !en)) { toast('حددي وقت البداية والنهاية', true); return; }
+      await q(sb.from('weekly_schedule').update({ is_open: open, start_time: s || null, end_time: en || null }).eq('weekday', Number(el.dataset.wd)));
+      toast('تم الحفظ');
+    }
+    else if (act === 'delexc') { if (!confirm('حذف هذا اليوم من الجدول؟')) return; await q(sb.from('schedule_exceptions').delete().eq('id', id)); renderSchedule(); }
+    else if (act === 'acmode') { state.acct.mode = el.dataset.m; renderAccounts(); }
+    else if (act === 'acload') {
+      if (state.acct.mode === 'custom') { state.acct.from = $('acf').value; state.acct.to = $('act').value; } else if ($('aca').value) state.acct.anchor = $('aca').value;
+      await loadReport();
+    }
+    else if (act === 'xlsx') exportReport();
+    else if (act === 'print') window.print();
+    else if (act === 'unlock') { const inp = $(el.dataset.f); inp.disabled = false; inp.focus(); $('esave').classList.remove('hidden'); }
+    else if (act === 'pbook') { const x = state.profilePatient; state.picked = { id: x.id, full_name: x.full_name, phone: x.phone, patient_no: x.patient_no, pregnancy_status: x.pregnancy_status }; $('modal').classList.add('hidden'); state.modalVisit = null; go('book'); }
+    else if (act === 'creditadd') openCredit(el.dataset.pid, 'add');
+    else if (act === 'creditout') openCredit(el.dataset.pid, 'out');
+    else if (act === 'adj') openAdj(id, el.dataset.k, el.dataset.amt);
+    else if (act === 'clinicenter') { await rpc('switch_clinic', { p_clinic: id }); location.reload(); }
+    else if (act === 'clinicadd') openClinicAdd();
+    else if (act === 'clinicedit') openClinicEdit(id);
+    else if (act === 'revread') { await rpc('mark_reviews_read'); await refreshUnread(); renderReviews(); }
+    else if (act === 'preset') { const keys = PRESETS[el.dataset.p][1]; $('sheet').querySelectorAll('.pm').forEach(c => { c.checked = keys.includes(c.dataset.k); }); }
+    else if (act === 'grpall') { const boxes = Array.from($('sheet').querySelectorAll(`.pm[data-g="${el.dataset.g}"]`)); const all = boxes.every(c => c.checked); boxes.forEach(c => { c.checked = !all; }); }
+    else if (act === 'cand_in') { await rpc('start_visit', { p_visit_id: state.cand.visit_id }); closeModal(); toast('بدأ الكشف ✅'); }
+    else if (act === 'cand_out') candOut();
+    else if (act === 'cand_back') await openCall();
+    else if (act === 'cand_late') { await rpc('mark_late', { p_visit_id: state.cand.visit_id }); closeModal(); toast('تم تسجيلها متأخرة وعادت لقائمة الانتظار ⏰'); }
+    else if (act === 'cand_post') openPostpone(state.cand.visit_id, state.cand.name);
+    else if (act === 'staffadd') openStaffAdd();
+    else if (act === 'staffedit') openStaffEdit(id);
+    else if (act === 'audload') { const A = state.audit; A.from = $('auf').value; A.to = $('aut').value; A.table = $('aus').value; A.actor = $('aua').value; await loadAudit(true); }
+    else if (act === 'audmore') await loadAudit(false);
+    else if (act === 'fukind') { state.fu.kind = el.dataset.k; renderFollow(); }
+    else if (act === 'fubook') { const x = state.fu.list[Number(el.dataset.i)]; state.picked = { id: x.patient_id, full_name: x.name, phone: x.phone, patient_no: x.patient_no }; go('book'); }
+    else if (act === 'fupost') { const x = state.fu.list[Number(el.dataset.i)]; openPostpone(x.visit_id, x.name); }
+    else if (act === 'fucancel') {
+      const x = state.fu.list[Number(el.dataset.i)];
+      if (await cancelAskPaid(x.visit_id, x.name, 'fu')) return;
+      if (!confirm('إلغاء حجز ' + x.name + '؟')) return;
+      await rpc('set_visit_status', { p_visit_id: x.visit_id, p_new: 'cancelled' }); toast('تم إلغاء الحجز'); await loadFollow();
+    }
+    else if (act === 'fuwa') { const x = state.fu.list[Number(el.dataset.i)]; window.open(waLink(x.phone, fuMessage(x)), '_blank', 'noopener'); }
+  } catch (err) { toast(errMsg(err), true); }
+  finally { busy = false; if (el.isConnected && el.tagName === 'BUTTON') el.disabled = false; }
+});
+
+let searchTimer;
+document.addEventListener('input', (e) => {
+  const id = e.target.id; if (id !== 'bq' && id !== 'bp') return;
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(async () => {
+    const val = e.target.value.trim(), out = $(id === 'bq' ? 'bres' : 'bdup'); if (!out) return;
+    if ((id === 'bq' && val.length < 2) || (id === 'bp' && val.replace(/\D/g, '').length < 8)) { out.innerHTML = ''; return; }
+    try {
+      const list = await rpc('search_patients', { p_q: val }); state.found = list;
+      out.innerHTML = id === 'bq' ? patientRows(list, 'pickpat') : (list.length ? '<div class="error">⚠️ يوجد مريضة مسجلة بهذا الرقم، هل هي نفسها؟</div>' + patientRows(list, 'pickpat') : '');
+    } catch (err) {}
+  }, 350);
+});
+document.addEventListener('change', (e) => {
+  if (e.target.id === 'dayPick' && e.target.value) { state.date = e.target.value; renderToday(); }
+  if (e.target.dataset && e.target.dataset.scr) {
+    const c = {}; document.querySelectorAll('[data-scr]').forEach(x => { c[x.dataset.scr] = x.checked; });
+    rpc('set_screen_settings', { p: c }).then(() => toast('تم الحفظ ✅')).catch(err => { toast(errMsg(err), true); loadScreenCard(); });
+  }
+  if (e.target.id === 'fud') { state.fu.days = Number(e.target.value); loadFollow(); }
+  if (['bt', 'burg', 'bd'].includes(e.target.id) || e.target.name === 'bpres') updateFee();
+  if (e.target.id === 'cswitch') rpc('switch_clinic', { p_clinic: e.target.value }).then(() => location.reload()).catch(err => toast(errMsg(err), true));
+  if (e.target.id === 'epreg') rpc('set_pregnancy', { p_patient_id: e.target.dataset.pid, p_status: e.target.value }).then(() => toast('تم تحديث حالة الحمل ✅')).catch(err => toast(errMsg(err), true));
+});
+
+document.addEventListener('submit', async (e) => {
+  const f = e.target.closest('[data-form]'); if (!f) return;
+  e.preventDefault(); if (busy) return; busy = true;
+  try {
+    const kind = f.dataset.form;
+    if (kind === 'book') {
+      const p = state.picked, urgent = !!($('burg') && $('burg').checked), name = p ? p.full_name : $('bn').value;
+      const ov = can('edit_fee') && $('bfo') && $('bfo').value !== '' ? Number($('bfo').value) : null;
+      const v = await rpc('create_visit', { p_patient_id: p ? p.id : null, p_full_name: p ? null : name, p_phone: p ? null : $('bp').value, p_phone2: p ? null : ($('bp2').value || null),
+        p_visit_date: urgent ? todayStr() : $('bd').value, p_visit_type: $('bt').value, p_fee: ov, p_notes: $('bnotes').value || null,
+        p_pregnancy: $('bpreg').value, p_urgent: urgent, p_source: $('bsrc').value });
+      const later = !urgent && document.querySelector('input[name=bpres][value=later]').checked, rt = $('brt').value;
+      if (later && rt) { try { await rpc('set_requested_time', { p_visit_id: v.id, p_time: rt }); } catch (e2) { toast(errMsg(e2), true); } }
+      let presentNow = false;
+      if (!urgent && !later) { try { await rpc('set_visit_status', { p_visit_id: v.id, p_new: 'arrived' }); presentNow = true; } catch (e2) { toast(errMsg(e2), true); } }
+      state.picked = null; renderBook();          // نموذج فارغ جاهز لحجز آخر
+      toast(urgent ? `🚨 تم تسجيل كشف مستعجل لـ ${name}` : `✅ تم حجز ${name} — رقم الدور ${qn(v.queue_no)} (${presentNow ? 'منتظرة في العيادة' : 'لم تحضر بعد · ' + fmtRT(rt)})`);
+    } else if (kind === 'pay') {
+      await rpc('add_payment', { p_visit_id: f.dataset.id, p_amount: Number($('pamt').value), p_method: $('pmeth').value }); toast('تم تسجيل الدفعة'); await openPay(f.dataset.id);
+    } else if (kind === 'fee') {
+      await rpc('set_visit_fee', { p_visit_id: f.dataset.id, p_fee: Number($('feev').value) }); toast('تم تعديل القيمة'); await openPay(f.dataset.id);
+    } else if (kind === 'edtime') {
+      await rpc('set_requested_time', { p_visit_id: f.dataset.id, p_time: $('edt').value || '' });
+      closeModal(); toast('تم تعديل الموعد ✅'); await renderToday(true);
+    } else if (kind === 'edtype') {
+      const r = await rpc('set_visit_type', { p_visit_id: f.dataset.id, p_type: f.dataset.to });
+      const vid = f.dataset.id;
+      if (r && r.changed && Number(r.overpaid) > 0) {
+        sheet(`<h2>⚠️ المريضة دفعت أكثر من القيمة الجديدة</h2>
+          <p>تم التغيير إلى <b>${TYPE[f.dataset.to]}</b>. القيمة الجديدة <b>${money(r.new_fee)}</b> والمدفوع <b>${money(r.paid)}</b>.</p>
+          <p style="font-weight:700">الفرق <b>${money(r.overpaid)}</b> لازم يترجع للمريضة (كاش / محفظة / إنستا باي) أو يتحط في رصيدها.</p>
+          <button class="btn" data-act="adj" data-k="refund" data-id="${vid}" data-amt="${r.overpaid}" style="background:#d64545">إرجاع الفرق أو إضافته للرصيد</button>
+          <button class="btn sec" data-act="close" style="margin-top:8px">لاحقًا</button>`);
+      } else {
+        closeModal(); toast(r && r.changed ? `تم التغيير إلى ${TYPE[f.dataset.to]} · القيمة ${money(r.new_fee)}` : 'النوع كما هو'); await renderToday(true);
+      }
+    } else if (kind === 'postpone') {
+      const n = await rpc('postpone_visit', { p_visit_id: f.dataset.id, p_new_date: $('ppd').value });
+      closeModal(); toast(`تم التأجيل إلى ${fmtDate(n.visit_date)} برقم دور ${qn(n.queue_no)}`);
+    } else if (kind === 'editpat') {
+      if (!confirm('تأكيد حفظ التعديلات على بيانات المريضة؟')) return;
+      await q(sb.from('patients').update({ full_name: $('en').value.trim(), phone: $('ep').value.trim(), phone2: $('ep2').value.trim() || null, admin_notes: $('eno').value || null }).eq('id', f.dataset.pid)); toast('تم الحفظ ✅'); await openProfile(f.dataset.pid);
+    } else if (kind === 'adj') {
+      const refund = f.dataset.kind === 'refund';
+      await rpc('add_adjustment', { p_visit_id: f.dataset.id, p_kind: f.dataset.kind, p_amount: Number($('aam').value), p_method: refund ? $('ameth').value : null, p_reason: $('arz').value });
+      toast(refund ? 'تم تسجيل الإرجاع ✅' : 'تمت الإضافة على الحساب ✅'); await openPay(f.dataset.id);
+    } else if (kind === 'cancelpaid') {
+      const pk = document.querySelector('input[name=cpk]:checked').value, amt = Number(f.dataset.paid), vid = f.dataset.id;
+      await rpc('add_adjustment', { p_visit_id: vid, p_kind: 'refund', p_amount: amt, p_method: pk === 'credit' ? 'credit' : $('cpm').value, p_reason: 'إلغاء الحجز' });
+      try { await rpc('set_visit_status', { p_visit_id: vid, p_new: 'cancelled' }); }
+      catch (e2) { toast('تم تسجيل ' + (pk === 'credit' ? 'الرصيد' : 'الإرجاع') + ' لكن فشل الإلغاء: ' + errMsg(e2) + ' — ألغي الحجز يدويًا', true); closeModal(); return; }
+      toast(pk === 'credit' ? 'تم إلغاء الحجز وإضافة المبلغ لرصيد المريضة ✅' : 'تم إلغاء الحجز وإرجاع المبلغ ✅'); closeModal();
+    } else if (kind === 'creditadd') {
+      await rpc('add_credit', { p_patient_id: f.dataset.pid, p_amount: Number($('cam').value), p_method: $('cmeth').value, p_note: $('cnote').value || null });
+      toast('تمت إضافة الرصيد ✅'); await openProfile(f.dataset.pid);
+    } else if (kind === 'creditout') {
+      await rpc('withdraw_credit', { p_patient_id: f.dataset.pid, p_amount: Number($('cam').value), p_method: $('cmeth').value, p_reason: $('cnote').value });
+      toast('تم سحب الرصيد ✅'); await openProfile(f.dataset.pid);
+    } else if (kind === 'settings') {
+      const n = { exam_fee: Number($('sx').value || 0), consult_fee: Number($('sc').value || 0), urgent_fee: Number($('su').value || 0) };
+      await q(sb.from('clinic_settings').update(n).eq('clinic_id', state.ctx.clinic_id)); state.settings = n; toast('تم حفظ الأسعار ✅');
+    } else if (kind === 'clinicnew') {
+      await callFn({ action: 'create_clinic', clinic_name: $('kn').value, doctor_name: $('kd').value, full_name: $('ka').value, email: $('ke').value, password: $('kp').value });
+      closeModal(); toast('تم إنشاء العيادة ✅'); renderTopbar(); renderClinics();
+    } else if (kind === 'clinicedit') {
+      await rpc('update_clinic', { p_id: f.dataset.id, p_name: $('kn').value, p_doctor: $('kd').value, p_active: $('kact').checked });
+      closeModal(); toast('تم الحفظ ✅'); renderTopbar(); renderClinics();
+    } else if (kind === 'staffnew') {
+      await callFn({ action: 'create', full_name: $('sn').value, email: $('se').value, password: $('sp').value, permissions: readPerms(f) });
+      closeModal(); toast('تم إنشاء حساب الموظف ✅');
+    } else if (kind === 'staffedit') {
+      await q(sb.from('profiles').update({ full_name: $('sen').value.trim(), role: $('ser').value, active: $('sea').checked, permissions: readPerms(f) }).eq('id', f.dataset.id));
+      closeModal(); toast('تم حفظ بيانات الموظف ✅');
+    } else if (kind === 'staffpw') {
+      await callFn({ action: 'reset_password', user_id: f.dataset.id, password: $('spw').value });
+      toast('تم تغيير كلمة المرور ✅'); $('spw').value = '';
+    } else if (kind === 'exc') {
+      const k = $('xk').value;
+      await q(sb.from('schedule_exceptions').insert({ exc_date: $('xd').value, kind: k, start_time: k === 'extra_open' ? $('xs').value : null, end_time: k === 'extra_open' ? $('xe').value : null, note: $('xn').value || null, created_by: state.user.id }));
+      toast('تمت الإضافة'); renderSchedule();
+    }
+  } catch (err) { toast(errMsg(err), true); }
+  finally { busy = false; }
+});
+
+sb.auth.getSession().then(({ data }) => { if (data.session) enter(data.session); else showScreen('login'); });
+})();
+</script>
+</body>
+</html>
+
+
