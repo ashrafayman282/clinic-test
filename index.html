@@ -272,7 +272,6 @@ function visitCard(v) {
   if (v.status === 'arrived')     btns += (can('queue_start_finish') && isToday ? st('in_progress', 'بدء الكشف', 'ok') : '') + (can('queue_skip') ? st('skipped', 'تخطي', 'sec') : '') + post + cancel;
   if (v.status === 'in_progress') btns += can('queue_start_finish') ? st('finished', 'إنهاء الكشف', 'ok') : '';
   if (v.status === 'skipped')     btns += (can('queue_restore') ? st('waiting', 'إعادة للانتظار', 'sec') : '') + post + cancel;
-  if (v.status === 'cancelled' && !v.postponed_to) btns += can('queue_restore') ? st('waiting', 'إعادة للانتظار', 'sec') : '';
   if (showMoney) btns += `<button class="b sec" data-act="pay" data-id="${v.id}">الحساب</button>`;
   if (!v.link_closed_at && can('send_link')) btns += `<button class="b sec" data-act="copylink" data-id="${v.id}">🔗 نسخ الرابط</button>`;
   if (can('send_link')) btns += `<button class="b sec" data-act="wa" data-id="${v.id}">واتساب</button>`;
