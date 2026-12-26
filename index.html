@@ -42,7 +42,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--pink2)}
 .chip.unpaid{background:#fdecec;color:var(--bad)} .chip.partial{background:#fff3d6;color:var(--warn)} .chip.paid{background:#d8f0e4;color:var(--ok)}
 .chip.preg{background:#fde4f0;color:#b03a7a}
 .doc{display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:var(--r);padding:14px;color:#fff;margin-bottom:12px}
-.doc.on{background:var(--ok)} .doc.off{background:var(--bad)} .doc.abs{background:var(--warn)} .doc strong{font-size:20px}
+.doc.on{background:var(--ok)} .doc.off{background:var(--bad)} .doc.abs{background:var(--warn)} .doc.abs.urg{background:var(--bad)} .doc strong{font-size:20px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .stat{background:#fff;border:1px solid var(--border);border-radius:12px;padding:8px;text-align:center}
 .stat b{display:block;font-size:19px;color:var(--dark)} .stat span{font-size:12px;color:var(--muted)}
@@ -360,7 +360,7 @@ function paintToday() {
   else { list = F[state.filter]; empty = 'لا توجد مريضات في هذه القائمة'; }
   const segBtn = (k, label, n) => `<button data-act="sec" data-s="${k}" class="${state.sec === k ? 'on' : ''}" style="--c:${k === 'remaining' ? '#8e6bb0' : k === 'done' ? '#2e9e6b' : '#d64545'}"><b>${n}</b>${label}</button>`;
   $('main').innerHTML = head('today', dayName(d) + ' ' + fmtDate(d)) + `
-    <div class="doc ${ab ? 'abs' : (on ? 'on' : 'off')}"><strong>${ab ? (ab.kind === 'emergency' ? '🚨 ' : '🤱 ') + esc(absenceLine(ab)) : (on ? '🟢 الدكتورة وصلت العيادة' : (dayEnded ? '✅ انتهى العمل اليوم' : '🔴 الدكتورة لم تصل بعد'))}</strong></div>
+    <div class="doc ${ab ? ('abs' + (ab.kind === 'emergency' ? ' urg' : '')) : (on ? 'on' : 'off')}"><strong>${ab ? (ab.kind === 'emergency' ? '🚨 ' : '🤱 ') + esc(absenceLine(ab)) : (on ? '🟢 الدكتورة وصلت العيادة' : (dayEnded ? '✅ انتهى العمل اليوم' : '🔴 الدكتورة لم تصل بعد'))}</strong></div>
     ${times ? `<p class="muted" style="margin-top:-6px">${esc(times)}</p>` : ''}${absenceCard(ab)}${adminBtns}${can('book') ? `<div class="row" style="margin-bottom:14px"><button class="b" data-act="order" style="width:100%;min-height:56px;font-size:18px;font-weight:700;color:#fff;background:linear-gradient(135deg,#8e6bb0,#d9559a);border:0;border-radius:14px;box-shadow:0 6px 16px rgba(142,107,176,.45)">🗂 ترتيب الأدوار</button></div>` : ''}
     <div class="field"><label>اختيار يوم آخر</label><input type="date" id="dayPick" value="${d}"></div>
     <div class="cur"><div><b>${qs.current_urgent ? '🚨' : (qs.current ?? '-')}</b><span class="muted">الدور الحالي</span></div>
