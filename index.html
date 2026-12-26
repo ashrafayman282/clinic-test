@@ -273,17 +273,17 @@ function absenceLine(ab) {
 }
 function absenceCard(ab) {
   const t = state.abUntil || defaultBackTime();
-  const clear = ab ? `<div class="row" style="margin-bottom:8px"><button class="b ok" data-act="absence" data-ev="clear">✅ رجعت للعيادة — إلغاء الحالة</button></div>` : '';
+  const clear = ab ? `<div class="row" style="margin-bottom:8px"><button class="b ok" data-act="absence" data-ev="clear">رجعت للعيادة — إلغاء الحالة</button></div>` : '';
   return `<div class="card" style="margin-bottom:12px">
     <div class="muted" style="margin-bottom:8px">لو الدكتورة مشيت في نص اليوم أو اعتذرت: الحالة تظهر فورًا للمنتظرات وعلى رابط المتابعة وشاشة الانتظار، من غير ما يتغيّر أي دور أو رقم.</div>
     ${clear}
     <div class="field"><label>وقت الرجوع المتوقع</label><input type="time" id="abUntil" value="${t}"></div>
     <div class="row">
-      <button class="b" data-act="absence" data-ev="back" style="background:#c98a12;color:#fff">🤱 حالة ولادة — هترجع <span id="abBackLbl">${fmtClock(isoAtToday(t))}</span></button>
-      <button class="b" data-act="absence" data-ev="emergency" style="background:#d64545;color:#fff">🚨 حالة طارئة — دخلت على طول</button>
+      <button class="b" data-act="absence" data-ev="back" style="background:#c98a12;color:#fff">حالة ولادة — هترجع <span id="abBackLbl">${fmtClock(isoAtToday(t))}</span></button>
+      <button class="b" data-act="absence" data-ev="emergency" style="background:#d64545;color:#fff">حالة طارئة — دخلت على طول</button>
     </div>
     <div class="row" style="margin-top:8px">
-      <button class="b sec" data-act="absence" data-ev="day">🤱 حالة ولادة — اعتذار عن اليوم كله</button>
+      <button class="b sec" data-act="absence" data-ev="day">حالة ولادة — اعتذار عن اليوم كله</button>
     </div></div>`;
 }
 function visitCard(v) {
@@ -360,7 +360,7 @@ function paintToday() {
   else { list = F[state.filter]; empty = 'لا توجد مريضات في هذه القائمة'; }
   const segBtn = (k, label, n) => `<button data-act="sec" data-s="${k}" class="${state.sec === k ? 'on' : ''}" style="--c:${k === 'remaining' ? '#8e6bb0' : k === 'done' ? '#2e9e6b' : '#d64545'}"><b>${n}</b>${label}</button>`;
   $('main').innerHTML = head('today', dayName(d) + ' ' + fmtDate(d)) + `
-    <div class="doc ${ab ? ('abs' + (ab.kind === 'emergency' ? ' urg' : '')) : (on ? 'on' : 'off')}"><strong>${ab ? (ab.kind === 'emergency' ? '🚨 ' : '🤱 ') + esc(absenceLine(ab)) : (on ? '🟢 الدكتورة وصلت العيادة' : (dayEnded ? '✅ انتهى العمل اليوم' : '🔴 الدكتورة لم تصل بعد'))}</strong></div>
+    <div class="doc ${ab ? ('abs' + (ab.kind === 'emergency' ? ' urg' : '')) : (on ? 'on' : 'off')}"><strong>${ab ? esc(absenceLine(ab)) : (on ? '🟢 الدكتورة وصلت العيادة' : (dayEnded ? '✅ انتهى العمل اليوم' : '🔴 الدكتورة لم تصل بعد'))}</strong></div>
     ${times ? `<p class="muted" style="margin-top:-6px">${esc(times)}</p>` : ''}${absenceCard(ab)}${adminBtns}${can('book') ? `<div class="row" style="margin-bottom:14px"><button class="b" data-act="order" style="width:100%;min-height:56px;font-size:18px;font-weight:700;color:#fff;background:linear-gradient(135deg,#8e6bb0,#d9559a);border:0;border-radius:14px;box-shadow:0 6px 16px rgba(142,107,176,.45)">🗂 ترتيب الأدوار</button></div>` : ''}
     <div class="field"><label>اختيار يوم آخر</label><input type="date" id="dayPick" value="${d}"></div>
     <div class="cur"><div><b>${qs.current_urgent ? '🚨' : (qs.current ?? '-')}</b><span class="muted">الدور الحالي</span></div>
@@ -1064,7 +1064,7 @@ document.addEventListener('click', async (e) => {
         state.abUntil = t;
         await rpc('set_doctor_absence', { p_kind: 'back_at', p_until: isoAtToday(t) });
       }
-      await renderToday(true); toast('تم تحديث حالة الدكتورة ✅');
+      await renderToday(true); toast('تم تحديث حالة الدكتورة');
     }
     else if (act === 'pay') { await openPay(id); }
     else if (act === 'profile') { await openProfile(el.dataset.pid); }
