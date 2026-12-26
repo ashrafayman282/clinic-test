@@ -1255,7 +1255,13 @@ document.addEventListener('submit', async (e) => {
       if (!to || !list.length) { closeModal(); return; }
       closeModal();
       let ok = 0, bad = 0;
-      for (const v of list) { try { await rpc('postpone_visit', { p_visit_id: v.id, p_new_date: to }); ok++; } catch (e) { bad++; } }
+      for (const v of list) {
+        try {
+          const n = await rpc('postpone_visit', { p_visit_id: v.id, p_new_date: to });
+          if (v.requested_time && n && n.id) { try { await rpc('set_requested_time', { p_visit_id: n.id, p_time: v.requested_time }); } catch (e) {} }
+          ok++;
+        } catch (e) { bad++; }
+      }
       await renderToday(true);
       toast(`تم ترحيل ${ok} حجز إلى ${fmtDate(to)}` + (bad ? ` — ${bad} لم يتم ترحيله` : ''), !!bad);
     } else if (kind === 'postpone') {
