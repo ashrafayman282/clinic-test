@@ -272,7 +272,7 @@ function absenceLine(ab) {
   if (ab.overdue) return ABT.overdue;
   return ABT.back + fmtClock(ab.until);
 }
-const todayPending = () => state.visits.filter(v => v.visit_date === todayStr() && ['waiting', 'arrived', 'skipped'].includes(v.status) && !v.is_urgent);
+const todayPending = () => state.visits.filter(v => v.visit_date === todayStr() && ['waiting', 'arrived', 'skipped'].includes(v.status) && !v.is_urgent && !v.postponed_to);
 function openDayBookings() {
   const list = todayPending();
   if (!list.length) { toast('اتسجل اعتذار اليوم، ومفيش حجوزات لسه محتاجة ترتيب'); return; }
@@ -1254,17 +1254,24 @@ document.addEventListener('submit', async (e) => {
       const to = $('amd').value, list = todayPending();
       if (!to || !list.length) { closeModal(); return; }
       closeModal();
-      let ok = 0, bad = 0;
+      let ok = 0; const fails = [];
       for (const v of list) {
         try {
           const n = await rpc('postpone_visit', { p_visit_id: v.id, p_new_date: to });
           if (v.requested_time && n && n.id) { try { await rpc('set_requested_time', { p_visit_id: n.id, p_time: v.requested_time }); } catch (e) {} }
           try { await rpc('mark_postponed_reason', { p_visit: v.id, p_reason: 'delivery' }); } catch (e) {}
           ok++;
-        } catch (e) { bad++; }
+        } catch (e) { fails.push({ n: (v.patients && v.patients.full_name) || ('حجز رقم ' + qn(v.queue_no)), m: (e && e.message) || 'مش عارفين السبب' }); }
       }
       await renderToday(true);
-      toast(`تم ترحيل ${ok} حجز إلى ${fmtDate(to)}` + (bad ? ` — ${bad} لم يتم ترحيله` : ''), !!bad);
+      if (!fails.length) { toast(`تم ترحيل ${ok} حجز إلى ${fmtDate(to)}`); return; }
+      const closedHint = fails.some(f => (f.m || '').indexOf('مغلقة') >= 0) ? '<p class="muted">اليوم اللي اخترتيه العيادة فيه مقفولة، فمفيش ترحيل عليه. جرّبي يوم تاني.</p>' : '';
+      toast(ok ? `تم ترحيل ${ok} — و${fails.length} ما اترحلوش` : 'مفيش حجز اترحل', true);
+      sheet(`<h2>${ok ? 'اللي ما اترحلش' : 'مفيش حجز اترحل'}</h2>
+        <p class="muted" style="margin-top:-6px">السبب مكتوب جنب كل حجز:</p>
+        ${fails.map(f => `<div class="card" style="padding:10px 12px;margin-bottom:8px"><b>${esc(f.n)}</b><br><span class="muted">${esc(f.m)}</span></div>`).join('')}
+        ${closedHint}
+        <button class="btn sec" data-act="close">تمام</button>`);
     } else if (kind === 'postpone') {
       const n = await rpc('postpone_visit', { p_visit_id: f.dataset.id, p_new_date: $('ppd').value });
       closeModal(); toast(`تم التأجيل إلى ${fmtDate(n.visit_date)} برقم دور ${qn(n.queue_no)}`);
