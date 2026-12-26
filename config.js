@@ -3,3 +3,11 @@ window.APP_CONFIG = {
   SUPABASE_URL: "https://wfmroxnupqeuqigtjtxl.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_KgDEbJ58F33O0bCWBNN2oQ_usV3RFCk"
 };
+
+// نصوص حالة غياب الدكتورة — مكان واحد بيتقرأ في index.html و t.html و screen.html
+window.ABS_TEXT = {
+  day: 'الدكتورة معتذرة اليوم عن الاستقبال (حالة ولادة)',
+  back: 'الدكتورة في حالة ولادة — تعود الساعة ',
+  overdue: 'الدكتورة في حالة ولادة — عودتها متوقعة قريبًا',
+  emergency: 'الدكتورة دخلت على حالة طارئة — تعود في أقرب وقت'
+};
