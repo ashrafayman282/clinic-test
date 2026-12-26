@@ -66,7 +66,7 @@ main{flex:1;display:flex;gap:2.5vh 2.5vw;padding:0 3vw 3vh;min-height:0}
 </main>
 <div id="err"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="config.js"></script>
+<script src="config.js?v=20261226b"></script>
 <script>
 const key = location.hash.replace('#', '').trim();
 const sb = supabase.createClient(APP_CONFIG.SUPABASE_URL, APP_CONFIG.SUPABASE_ANON_KEY, { auth: { persistSession: false } });
