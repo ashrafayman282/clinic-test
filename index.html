@@ -265,7 +265,7 @@ function absenceState() {
   if (d.work_ended_at && d.status_date === todayStr()) return null;
   return { kind: d.absence_kind, until: d.absence_until, overdue: !!(d.absence_until && new Date(d.absence_until).getTime() < Date.now()) };
 }
-const ABT = window.ABS_TEXT || { day: 'الدكتورة معتذرة اليوم عن الاستقبال (حالة ولادة)', back: 'الدكتورة في حالة ولادة — تعود الساعة ', overdue: 'الدكتورة في حالة ولادة — عودتها متوقعة قريبًا', emergency: 'الدكتورة دخلت على حالة طارئة — تعود في أقرب وقت' };
+const ABT = window.ABS_TEXT || { day: 'الدكتورة معتذرة اليوم عن الاستقبال (حالة ولادة)', back: 'الدكتورة في حالة ولادة — تعود الساعة ', overdue: 'الدكتورة في حالة ولادة — عودتها متوقعة قريبًا', emergency: 'الدكتورة بتكشف على حالة طارئة دلوقتي', emergencyCard: 'حالة طارئة', emergencySub: 'الدكتورة بتكشف عليها دلوقتي' };
 function absenceLine(ab) {
   if (ab.kind === 'day') return ABT.day;
   if (ab.kind === 'emergency') return ABT.emergency;
@@ -298,7 +298,7 @@ function openMoveDay() {
 function openAbsMenu() {
   const active = !!(state.doctor && state.doctor.absence_kind);
   sheet(`<h2>حالة الدكتورة</h2>
-    <button class="btn" data-act="absence" data-ev="emergency" style="background:#d64545;color:#fff;margin-bottom:8px">حالة طارئة — تدخل على طول</button>
+    <button class="btn" data-act="absence" data-ev="emergency" style="background:#d64545;color:#fff;margin-bottom:8px">بدء كشف حالة طارئة</button>
     <button class="btn sec" data-act="absapol" style="margin-bottom:8px">اعتذار الدكتورة</button>
     ${active ? '<button class="btn sec" data-act="absence" data-ev="clear">رجعت للعيادة — إلغاء الحالة</button>' : ''}`);
 }
@@ -309,7 +309,7 @@ function openApologyMenu() {
     <div class="field"><label>وقت الرجوع المتوقع</label><input type="time" id="abUntil" value="${t}"></div>
     <button class="btn" data-act="absence" data-ev="back" style="background:#c98a12;color:#fff;margin-bottom:8px">الدكتورة جاية في وقت معيّن — <span id="abBackLbl">${fmtClock(isoAtToday(t))}</span></button>
     <button class="btn sec" data-act="absence" data-ev="day" style="margin-bottom:8px">الدكتورة اعتذرت عن اليوم كله</button>
-    ${active ? '<button class="btn sec" data-act="absence" data-ev="clear">رجعت للعيادة — إلغاء الحالة</button>' : ''}`);
+    ${active ? `<button class="btn sec" data-act="absence" data-ev="clear">${state.doctor.absence_kind === 'emergency' ? 'انتهاء الكشف الطارئ' : 'رجعت للعيادة — إلغاء الحالة'}</button>` : ''}`);
   const i = $('abUntil');
   if (i) i.addEventListener('input', () => { state.abUntil = i.value; const l = $('abBackLbl'); if (l) l.textContent = fmtClock(isoAtToday(i.value)); });
 }
@@ -388,7 +388,7 @@ function paintToday() {
   else { list = F[state.filter]; empty = 'لا توجد مريضات في هذه القائمة'; }
   const segBtn = (k, label, n) => `<button data-act="sec" data-s="${k}" class="${state.sec === k ? 'on' : ''}" style="--c:${k === 'remaining' ? '#8e6bb0' : k === 'done' ? '#2e9e6b' : '#d64545'}"><b>${n}</b>${label}</button>`;
   $('main').innerHTML = head('today', dayName(d) + ' ' + fmtDate(d)) + `
-    <div class="doc ${ab ? ('abs' + (ab.kind === 'emergency' ? ' urg' : '')) : (on ? 'on' : 'off')}" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong>${ab ? esc(absenceLine(ab)) : (on ? '🟢 الدكتورة وصلت العيادة' : (dayEnded ? '✅ انتهى العمل اليوم' : '🔴 الدكتورة لم تصل بعد'))}</strong>${ab && isAdmin() ? '<button class="b ok" data-act="absence" data-ev="clear" style="width:auto;min-width:0;margin:0;padding:4px 10px;font-size:12px;line-height:1.3;flex:0 0 auto">رجعت للعيادة</button>' : ''}</div>
+    <div class="doc ${ab ? ('abs' + (ab.kind === 'emergency' ? ' urg' : '')) : (on ? 'on' : 'off')}" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong>${ab ? esc(absenceLine(ab)) : (on ? '🟢 الدكتورة وصلت العيادة' : (dayEnded ? '✅ انتهى العمل اليوم' : '🔴 الدكتورة لم تصل بعد'))}</strong>${ab && isAdmin() ? `<button class="b ok" data-act="absence" data-ev="clear" style="width:auto;min-width:0;margin:0;padding:4px 10px;font-size:12px;line-height:1.3;flex:0 0 auto">${ab.kind === 'emergency' ? 'انتهاء الكشف الطارئ' : 'رجعت للعيادة'}</button>` : ''}</div>
     ${times ? `<p class="muted" style="margin-top:-6px">${esc(times)}</p>` : ''}${adminBtns}${can('book') ? `<div class="row" style="margin-bottom:14px"><button class="b" data-act="order" style="width:100%;min-height:56px;font-size:18px;font-weight:700;color:#fff;background:linear-gradient(135deg,#8e6bb0,#d9559a);border:0;border-radius:14px;box-shadow:0 6px 16px rgba(142,107,176,.45)">🗂 ترتيب الأدوار</button></div>` : ''}
     <div class="field"><label>اختيار يوم آخر</label><input type="date" id="dayPick" value="${d}"></div>
     <div class="cur"><div><b>${qs.current_urgent ? '🚨' : (qs.current ?? '-')}</b><span class="muted">الدور الحالي</span></div>
