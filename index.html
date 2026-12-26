@@ -265,17 +265,17 @@ function absenceState() {
   if (d.work_ended_at && d.status_date === todayStr()) return null;
   return { kind: d.absence_kind, until: d.absence_until, overdue: !!(d.absence_until && new Date(d.absence_until).getTime() < Date.now()) };
 }
+const ABT = window.ABS_TEXT || { day: 'الدكتورة معتذرة اليوم عن الاستقبال (حالة ولادة)', back: 'الدكتورة في حالة ولادة — تعود الساعة ', overdue: 'الدكتورة في حالة ولادة — عودتها متوقعة قريبًا', emergency: 'الدكتورة دخلت على حالة طارئة — تعود في أقرب وقت' };
 function absenceLine(ab) {
-  if (ab.kind === 'day') return 'الدكتورة معتذرة اليوم عن الاستقبال (حالة ولادة)';
-  if (ab.kind === 'emergency') return 'الدكتورة دخلت حالة طارئة — تعود في أقرب وقت';
-  if (ab.overdue) return 'الدكتورة في حالة ولادة — عودتها متوقعة قريبًا';
-  return 'الدكتورة في حالة ولادة — تعود الساعة ' + fmtClock(ab.until);
+  if (ab.kind === 'day') return ABT.day;
+  if (ab.kind === 'emergency') return ABT.emergency;
+  if (ab.overdue) return ABT.overdue;
+  return ABT.back + fmtClock(ab.until);
 }
 function openAbsMenu() {
   const active = !!(state.doctor && state.doctor.absence_kind);
   sheet(`<h2>حالة الدكتورة</h2>
-    <button class="btn" data-act="absurgent" style="background:#d64545;color:#fff;margin-bottom:6px">حالة طارئة — تدخل على طول</button>
-    <p class="muted" style="margin:0 0 12px;font-size:13px">تسجيل مريضة حالة طارئة: تختاري اسمها من القائمة أو تسجليها جديدة، وتظهر حالة طارئة على طول من غير رقم دور، وبتتحفظ عادي وتقدري تحجزيها بعد كده.</p>
+    <button class="btn" data-act="absence" data-ev="emergency" style="background:#d64545;color:#fff;margin-bottom:8px">حالة طارئة — تدخل على طول</button>
     <button class="btn sec" data-act="absapol" style="margin-bottom:8px">اعتذار الدكتورة</button>
     ${active ? '<button class="btn sec" data-act="absence" data-ev="clear">رجعت للعيادة — إلغاء الحالة</button>' : ''}`);
 }
@@ -1056,11 +1056,6 @@ document.addEventListener('click', async (e) => {
     else if (act === 'doctor') { await rpc('set_doctor_status', { p_event: el.dataset.ev }); await renderToday(true); }
     else if (act === 'absmenu') { openAbsMenu(); }
     else if (act === 'absapol') { openApologyMenu(); }
-    else if (act === 'absurgent') {
-      closeModal(); state.picked = null; go('book');
-      const u = $('burg');
-      if (u) { u.checked = true; u.dispatchEvent(new Event('change', { bubbles: true })); try { updateFee(); } catch (e) {} }
-    }
     else if (act === 'absence') {
       const ev = el.dataset.ev;
       if (ev === 'day') {
