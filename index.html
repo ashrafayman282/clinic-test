@@ -259,11 +259,9 @@ const fmtClock = (t) => t ? new Date(t).toLocaleTimeString('ar-EG', { timeZone: 
 const defaultBackTime = () => { const d = new Date(Date.now() + 60 * 60000); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 const isoAtToday = (t) => new Date(todayStr() + 'T' + ((t && t.length === 5) ? t : '12:00') + ':00').toISOString();
 function absenceState() {
-  const d = state.doctor;
-  if (!d || !d.absence_kind) return null;
-  if (d.absence_date !== todayStr()) return null;
-  if (d.work_ended_at && d.status_date === todayStr()) return null;
-  return { kind: d.absence_kind, until: d.absence_until, overdue: !!(d.absence_until && new Date(d.absence_until).getTime() < Date.now()) };
+  const a = state.abs;
+  if (!a || !a.kind) return null;
+  return { kind: a.kind, until: a.until, overdue: !!a.overdue };
 }
 const ABT = window.ABS_TEXT || { day: 'الدكتورة معتذرة اليوم عن الاستقبال (حالة ولادة)', back: 'الدكتورة في حالة ولادة — تعود الساعة ', overdue: 'الدكتورة في حالة ولادة — عودتها متوقعة قريبًا', emergency: 'الدكتورة بتكشف على حالة طارئة دلوقتي', emergencyCard: 'حالة طارئة', emergencySub: 'الدكتورة بتكشف عليها دلوقتي' };
 function absenceLine(ab) {
@@ -296,7 +294,7 @@ function openMoveDay() {
     <button class="btn sec" data-act="close" style="margin-top:8px">رجوع</button>`);
 }
 function openAbsMenu() {
-  const active = !!(state.doctor && state.doctor.absence_kind);
+  const active = !!absenceState();
   sheet(`<h2>حالة الدكتورة</h2>
     <button class="btn" data-act="absence" data-ev="emergency" style="background:#d64545;color:#fff;margin-bottom:8px">بدء كشف حالة طارئة</button>
     <button class="btn sec" data-act="absapol" style="margin-bottom:8px">اعتذار الدكتورة</button>
@@ -304,12 +302,12 @@ function openAbsMenu() {
 }
 function openApologyMenu() {
   const t = state.abUntil || defaultBackTime();
-  const active = !!(state.doctor && state.doctor.absence_kind);
+  const active = !!absenceState();
   sheet(`<h2>اعتذار الدكتورة</h2>
     <div class="field"><label>وقت الرجوع المتوقع</label><input type="time" id="abUntil" value="${t}"></div>
     <button class="btn" data-act="absence" data-ev="back" style="background:#c98a12;color:#fff;margin-bottom:8px">الدكتورة جاية في وقت معيّن — <span id="abBackLbl">${fmtClock(isoAtToday(t))}</span></button>
     <button class="btn sec" data-act="absence" data-ev="day" style="margin-bottom:8px">الدكتورة اعتذرت عن اليوم كله</button>
-    ${active ? `<button class="btn sec" data-act="absence" data-ev="clear">${state.doctor.absence_kind === 'emergency' ? 'انتهاء الكشف الطارئ' : 'رجعت للعيادة — إلغاء الحالة'}</button>` : ''}`);
+    ${active ? `<button class="btn sec" data-act="absence" data-ev="clear">${absenceState().kind === 'emergency' ? 'انتهاء الكشف الطارئ' : 'رجعت للعيادة — إلغاء الحالة'}</button>` : ''}`);
   const i = $('abUntil');
   if (i) i.addEventListener('input', () => { state.abUntil = i.value; const l = $('abBackLbl'); if (l) l.textContent = fmtClock(isoAtToday(i.value)); });
 }
@@ -350,12 +348,13 @@ async function renderToday(silent) {
   try {
     await syncDay();
     const d = state.date;
-    const [vis, sum, qs, doc] = await Promise.all([
+    const [vis, sum, qs, doc, abs] = await Promise.all([
       q(sb.from('visits').select('*, patients(full_name, phone, patient_no)').eq('visit_date', d).order('sort_key')),
       rpc('day_summary', { p_date: d }), rpc('queue_state', { p_date: d }),
-      q(sb.from('doctor_status').select('*').eq('id', 1).single())
+      q(sb.from('doctor_status').select('*').eq('id', 1).single()),
+      rpc('absence_state', {})
     ]);
-    state.visits = vis; state.sum = sum; state.qs = qs; state.doctor = doc; state.acc = {};
+    state.visits = vis; state.sum = sum; state.qs = qs; state.doctor = doc; state.abs = abs; state.acc = {};
     if (vis.length) (await q(sb.from('visit_accounts').select('*').in('visit_id', vis.map(v => v.id)))).forEach(a => state.acc[a.visit_id] = a);
     paintToday();
   } catch (e) { if (!silent) $('main').innerHTML = head('today') + `<div class="error">${esc(errMsg(e))}</div>`; else toast(errMsg(e), true); }
