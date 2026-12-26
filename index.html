@@ -272,18 +272,15 @@ function absenceLine(ab) {
   return 'الدكتورة في حالة ولادة — تعود الساعة ' + fmtClock(ab.until);
 }
 function absenceCard(ab) {
-  if (ab) return `<div class="card" style="border-color:#f0d9a8;background:#fff8e8;margin-bottom:12px">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-      <b style="color:#8a5a00">🤱 ${esc(absenceLine(ab))}</b>
-      <button class="b ok" data-act="absence" data-ev="clear" style="min-width:160px;margin:0">✅ رجعت للعيادة</button>
-    </div></div>`;
   const t = state.abUntil || defaultBackTime();
+  const clear = ab ? `<div class="row" style="margin-bottom:8px"><button class="b ok" data-act="absence" data-ev="clear">✅ رجعت للعيادة — إلغاء الحالة</button></div>` : '';
   return `<div class="card" style="margin-bottom:12px">
     <div class="muted" style="margin-bottom:8px">لو الدكتورة مشيت في نص اليوم أو اعتذرت: الحالة تظهر فورًا للمنتظرات وعلى رابط المتابعة وشاشة الانتظار، من غير ما يتغيّر أي دور أو رقم.</div>
-    <div class="field"><label>وقت الرجوع المتوقع (لخيار «هترجع الساعة»)</label><input type="time" id="abUntil" value="${t}"></div>
+    ${clear}
+    <div class="field"><label>وقت الرجوع المتوقع</label><input type="time" id="abUntil" value="${t}"></div>
     <div class="row">
-      <button class="b" data-act="absence" data-ev="back" style="background:#c98a12">🤱 حالة ولادة — هترجع <span id="abBackLbl">${fmtClock(isoAtToday(t))}</span></button>
-      <button class="b danger" data-act="absence" data-ev="emergency">🚨 حالة طارئة — دخلت على طول</button>
+      <button class="b" data-act="absence" data-ev="back" style="background:#c98a12;color:#fff">🤱 حالة ولادة — هترجع <span id="abBackLbl">${fmtClock(isoAtToday(t))}</span></button>
+      <button class="b" data-act="absence" data-ev="emergency" style="background:#d64545;color:#fff">🚨 حالة طارئة — دخلت على طول</button>
     </div>
     <div class="row" style="margin-top:8px">
       <button class="b sec" data-act="absence" data-ev="day">🤱 حالة ولادة — اعتذار عن اليوم كله</button>
@@ -1264,6 +1261,5 @@ sb.auth.getSession().then(({ data }) => { if (data.session) enter(data.session);
 </script>
 </body>
 </html>
-
 
 
