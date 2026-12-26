@@ -82,6 +82,7 @@ const abLine = (ab) => {
 async function tick() {
   try {
     const { data, error } = await sb.rpc('screen_state', { p_key: key });
+    if (data) { try { const ar = await sb.rpc('screen_absence', { p_key: key }); if (ar && ar.data) data.doctor_absence = ar.data; } catch (e) {} }
     if (error) throw error;
     $('err').textContent = '';
     $('clinic').textContent = data.clinic || 'العيادة';
