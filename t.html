@@ -55,7 +55,7 @@ const dayName = (d) => DAYS[new Date(d + 'T12:00:00Z').getUTCDay()];
 const token = (location.hash || '').slice(1);
 const cfg = window.APP_CONFIG || {};
 
-function box(emoji, title, text) { out.innerHTML = `<div class="card center"><div class="emoji">${emoji}</div><h2>${esc(title)}</h2><p>${esc(text)}</p></div>`; }
+function box(emoji, title, text) { out.innerHTML = `<div class="card center">${emoji ? `<div class="emoji">${emoji}</div>` : ''}<h2>${esc(title)}</h2><p>${esc(text)}</p></div>`; }
 
 function urgText(n) {
   const t = n === 1 ? 'دخلت حالة مستعجلة' : n === 2 ? 'دخلت حالتان مستعجلتان' : 'دخلت ' + n + ' حالات مستعجلة';
@@ -152,7 +152,7 @@ async function load(sb) {
     if (!data || !data.found) { stopped = true; clearTimeout(timer); box('❓', 'الرابط غير صحيح', 'تأكدي من الرابط أو تواصلي مع العيادة.'); return; }
     if (data.closed) {
       stopped = true; clearTimeout(timer);
-      if (data.postponed) box('📅', 'تم تأجيل حجزك', 'تم تأجيل حجزك إلى ' + fmtDate(data.postponed_to_date) + '. ستصلك رسالة برابط الموعد الجديد.');
+      if (data.postponed) box('', 'تم تأجيل حجزك', 'تم تأجيل حجزك إلى ' + fmtDate(data.postponed_to_date) + '. ستصلك رسالة برابط الموعد الجديد.');
       else if (data.cancelled) box('ℹ️', 'تم إلغاء هذا الحجز', 'للاستفسار تواصلي مع العيادة.');
       else renderFinished(data);
       return;
