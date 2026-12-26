@@ -272,6 +272,29 @@ function absenceLine(ab) {
   if (ab.overdue) return ABT.overdue;
   return ABT.back + fmtClock(ab.until);
 }
+const todayPending = () => state.visits.filter(v => v.visit_date === todayStr() && ['waiting', 'arrived', 'skipped'].includes(v.status) && !v.is_urgent);
+function openDayBookings() {
+  const list = todayPending();
+  if (!list.length) { toast('اتسجل اعتذار اليوم، ومفيش حجوزات لسه محتاجة ترتيب'); return; }
+  sheet(`<h2>حجوزات النهاردة (${list.length})</h2>
+    <p class="muted" style="margin-top:-6px">الحالة اتسجلت. تعملي إيه في الحجوزات اللي لسه؟</p>
+    <button class="btn" data-act="absmove" style="background:#2b6cb0;color:#fff;margin-bottom:8px">ترحيل الحجوزات ليوم آخر</button>
+    <button class="btn sec" data-act="abscancelday" style="margin-bottom:8px">إلغاء حجوزات النهاردة</button>
+    <button class="btn sec" data-act="close">سيبهم زي ما هما</button>`);
+}
+function openMoveDay() {
+  const list = todayPending();
+  if (!list.length) { closeModal(); toast('مفيش حجوزات تترحل'); return; }
+  const tm = addDays(todayStr(), 1);
+  const qd = (n, label) => `<button type="button" class="b sec" data-act="qdate" data-d="${addDays(todayStr(), n)}" style="flex:1">${label}</button>`;
+  sheet(`<h2>ترحيل ${list.length} حجز ليوم آخر</h2>
+    <p class="muted" style="margin-top:-6px">هيظهروا في اليوم الجديد بنفس الترتيب، كل واحدة في التوقيت اللي اتحددلها، وكلهم «لم تحضر». والدفعات المسجلة تنتقل معاهم.</p>
+    <form data-form="absmove"><div class="field"><label>اليوم الجديد</label>
+      <div class="row" style="flex-wrap:nowrap;margin-bottom:6px">${qd(1, 'غدًا')}${qd(7, 'بعد أسبوع')}</div>
+      <input type="date" id="amd" min="${todayStr()}" value="${tm}" required></div>
+    <button class="btn" style="background:#2b6cb0;color:#fff">ترحيل الحجوزات</button></form>
+    <button class="btn sec" data-act="close" style="margin-top:8px">رجوع</button>`);
+}
 function openAbsMenu() {
   const active = !!(state.doctor && state.doctor.absence_kind);
   sheet(`<h2>حالة الدكتورة</h2>
@@ -1045,7 +1068,7 @@ document.addEventListener('click', async (e) => {
       await rpc('set_visit_status', { p_visit_id: id, p_new: to }); await renderToday(true);
     }
     else if (act === 'postpone') openPostpone(id);
-    else if (act === 'qdate') { const inp = $('ppd'); if (inp) { inp.value = el.dataset.d; sheetDirty = true; } }
+    else if (act === 'qdate') { const inp = $('ppd') || $('amd'); if (inp) { inp.value = el.dataset.d; sheetDirty = true; } }
     else if (act === 'vmenu') openVMenu(id);
     else if (act === 'edtime') openEdTime(id);
     else if (act === 'edtype') openEdType(id);
@@ -1059,7 +1082,7 @@ document.addEventListener('click', async (e) => {
     else if (act === 'absence') {
       const ev = el.dataset.ev;
       if (ev === 'day') {
-        if (!confirm('اعتذار عن اليوم كله؟ الحالة هتظهر للمنتظرات إن العيادة معتذرة النهاردة، والأرقام مش هتتغير.')) return;
+        if (!confirm('اعتذار عن اليوم كله؟ الحالة هتظهر للمنتظرات إن العيادة معتذرة النهاردة، وبعدها تختاري تعملي إيه في حجوزات النهاردة.')) return;
         await rpc('set_doctor_absence', { p_kind: 'day', p_until: null });
       } else if (ev === 'emergency') {
         await rpc('set_doctor_absence', { p_kind: 'emergency', p_until: null });
@@ -1072,6 +1095,19 @@ document.addEventListener('click', async (e) => {
         await rpc('set_doctor_absence', { p_kind: 'back_at', p_until: isoAtToday(t) });
       }
       closeModal(); await renderToday(true); toast('تم تحديث حالة الدكتورة');
+      if (ev === 'day') openDayBookings();
+    }
+    else if (act === 'absmove') { openMoveDay(); }
+    else if (act === 'abscancelday') {
+      const list = todayPending();
+      if (!list.length) { closeModal(); toast('مفيش حجوزات لسه متحركتش النهاردة'); return; }
+      const paidN = list.filter(v => Number(v.paid || 0) > 0 || Number(v.remaining || 0) < Number(v.fee || 0)).length;
+      if (!confirm(`إلغاء ${list.length} حجز النهاردة؟` + (paidN ? `\nفي ${paidN} حجز مدفوع — المبلغ هيفضل مسجل على الحجز، وتقدري ترجعيه أو تحوّليه لرصيد من ملف المريضة.` : ''))) return;
+      closeModal();
+      let ok = 0, bad = 0;
+      for (const v of list) { try { await rpc('set_visit_status', { p_visit_id: v.id, p_new: 'cancelled' }); ok++; } catch (e) { bad++; } }
+      await renderToday(true);
+      toast(`تم إلغاء ${ok} حجز` + (bad ? ` — ${bad} لم يتم إلغاؤه` : '') + (paidN ? ' · راجعي المدفوعات في ملف المريضة' : ''), !!bad);
     }
     else if (act === 'pay') { await openPay(id); }
     else if (act === 'profile') { await openProfile(el.dataset.pid); }
@@ -1214,6 +1250,14 @@ document.addEventListener('submit', async (e) => {
       } else {
         closeModal(); toast(r && r.changed ? `تم التغيير إلى ${TYPE[f.dataset.to]} · القيمة ${money(r.new_fee)}` : 'النوع كما هو'); await renderToday(true);
       }
+    } else if (kind === 'absmove') {
+      const to = $('amd').value, list = todayPending();
+      if (!to || !list.length) { closeModal(); return; }
+      closeModal();
+      let ok = 0, bad = 0;
+      for (const v of list) { try { await rpc('postpone_visit', { p_visit_id: v.id, p_new_date: to }); ok++; } catch (e) { bad++; } }
+      await renderToday(true);
+      toast(`تم ترحيل ${ok} حجز إلى ${fmtDate(to)}` + (bad ? ` — ${bad} لم يتم ترحيله` : ''), !!bad);
     } else if (kind === 'postpone') {
       const n = await rpc('postpone_visit', { p_visit_id: f.dataset.id, p_new_date: $('ppd').value });
       closeModal(); toast(`تم التأجيل إلى ${fmtDate(n.visit_date)} برقم دور ${qn(n.queue_no)}`);
