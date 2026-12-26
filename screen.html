@@ -34,6 +34,7 @@ main{flex:1;display:flex;gap:2.5vh 2.5vw;padding:0 3vw 3vh;min-height:0}
 .cardCur .lbl{color:#eadcf0;font-size:4.2vh}
 .cardCur .sub{font-size:3.4vh;color:#f3e8fa;margin-top:1.5vh}
 .cardCur.u{background:linear-gradient(160deg,#d86a5c,#b53a2d)}
+#curAbs{font-size:6.2vh;line-height:1.45;font-weight:800;color:#fff;text-align:center;padding:0 2vw;text-shadow:0 .6vh 1.5vh rgba(0,0,0,.18)}
 #nxt{font-size:17vh;color:#8e6bb0}
 .chips{display:flex;flex-wrap:wrap;gap:1.2vh 1vw;justify-content:center}
 .chip{min-width:6.5vh;height:6.5vh;border-radius:50%;background:#f8d7e6;color:#6b4a8c;font-size:3.4vh;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 1.5vh}
@@ -46,13 +47,13 @@ main{flex:1;display:flex;gap:2.5vh 2.5vw;padding:0 3vw 3vh;min-height:0}
 .legend{font-size:2.2vh;color:#7d6e88;margin-top:1vh}
 .none{font-size:3vh;color:#a99bb3}
 #err{position:fixed;bottom:.5vh;left:1vw;font-size:2vh;color:#d64545}
-@media (max-width:800px){body{height:auto;overflow:auto}main{flex-direction:column}#cur{font-size:22vh}#stats{flex-wrap:wrap}}
+@media (max-width:800px){body{height:auto;overflow:auto}main{flex-direction:column}#cur{font-size:22vh}#curAbs{font-size:4vh}#stats{flex-wrap:wrap}}
 </style>
 </head>
 <body>
 <header><div id="clinic">العيادة</div><div class="hr"><div id="clock"></div><div id="status">...</div></div></header>
 <main>
-  <div id="colL"><div class="card cardCur" id="curCard"><div class="lbl">الدور الحالي</div><div class="big" id="cur">-</div><div class="sub" id="curSub"></div></div></div>
+  <div id="colL"><div class="card cardCur" id="curCard"><div class="lbl" id="curLbl">الدور الحالي</div><div class="big" id="cur">-</div><div class="sub" id="curSub"></div><div id="curAbs"></div></div></div>
   <div id="colR">
     <div class="card" id="nextCard"><div class="lbl">⏭ الدور التالي</div><div class="big" id="nxt">-</div></div>
     <div id="stats">
@@ -98,8 +99,16 @@ async function tick() {
     sh('stats', cfg.present || cfg.absent || cfg.late); sh('colR', cfg.next || cfg.present || cfg.absent || cfg.late);
     sh('empty', !(cfg.current || cfg.next || cfg.present || cfg.absent || cfg.late));
     $('curCard').className = 'card cardCur' + (data.current_urgent ? ' u' : '');
-    $('cur').textContent = data.has_current ? (data.current_urgent ? '🚨' : data.current) : '-';
-    $('curSub').textContent = data.has_current ? (data.current_urgent ? 'كشف مستعجل' : 'داخل الكشف الآن') : (ab ? (ab.kind === 'emergency' ? 'الدكتورة في حالة طارئة' : ab.kind === 'day' ? 'العيادة معتذرة اليوم' : 'الدكتورة في حالة ولادة') : 'لا يوجد كشف جارٍ الآن');
+    const curEl = $('cur');
+    const abMsg = ab ? abLine(ab) : '';
+    $('curLbl').style.display = abMsg ? 'none' : '';
+    $('curAbs').style.display = abMsg ? '' : 'none';
+    $('curAbs').textContent = abMsg;
+    $('curSub').style.display = abMsg ? 'none' : '';
+    if (abMsg) { curEl.style.display = 'none'; curEl.textContent = ''; }
+    else if (data.has_current) { curEl.textContent = data.current_urgent ? '🚨' : data.current; curEl.style.display = ''; }
+    else { curEl.textContent = ''; curEl.style.display = 'none'; }
+    $('curSub').textContent = data.has_current ? (data.current_urgent ? 'كشف مستعجل' : 'داخل الكشف الآن') : 'لا يوجد كشف جارٍ الآن';
     const nx = data.next || [];
     $('nxt').textContent = nx.length ? lab(nx[0]) : '-';
     $('present').textContent = data.present; $('absentN').textContent = data.absent || 0;
