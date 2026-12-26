@@ -266,8 +266,8 @@ function absenceState() {
   return { kind: d.absence_kind, until: d.absence_until, overdue: !!(d.absence_until && new Date(d.absence_until).getTime() < Date.now()) };
 }
 function absenceLine(ab) {
-  if (ab.kind === 'day') return 'الدكتورة معتذرة عن استقبال اليوم — حالة ولادة';
-  if (ab.kind === 'emergency') return 'الدكتورة دخلت حالة طارئة وستعود في أقرب وقت';
+  if (ab.kind === 'day') return 'الدكتورة معتذرة اليوم عن الاستقبال (حالة ولادة)';
+  if (ab.kind === 'emergency') return 'الدكتورة دخلت حالة طارئة — تعود في أقرب وقت';
   if (ab.overdue) return 'الدكتورة في حالة ولادة — عودتها متوقعة قريبًا';
   return 'الدكتورة في حالة ولادة — تعود الساعة ' + fmtClock(ab.until);
 }
