@@ -16,7 +16,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:2.2
 #clock{font-size:3.6vh;font-weight:700;color:#8e6bb0;direction:ltr}
 .hr{display:flex;align-items:center;gap:2vw}
 #status{padding:1vh 2vw;border-radius:99px;font-size:2.6vh;color:#fff;background:#7d6e88}
-#status.on{background:#2e9e6b}#status.off{background:#d64545}
+#status.on{background:#2e9e6b}#status.off{background:#d64545}#status.abs{background:#c98a12}
 main{flex:1;display:flex;gap:2.5vh 2.5vw;padding:0 3vw 3vh;min-height:0}
 #colR{flex:1;display:flex;flex-direction:column;gap:2.5vh;min-height:0}
 #colL{flex:1.25;display:flex;min-height:0}
@@ -71,6 +71,7 @@ const key = location.hash.replace('#', '').trim();
 const sb = supabase.createClient(APP_CONFIG.SUPABASE_URL, APP_CONFIG.SUPABASE_ANON_KEY, { auth: { persistSession: false } });
 const $ = (id) => document.getElementById(id);
 const lab = (x) => x.u ? '🚨' : x.n;
+const fmtClock = (t) => t ? new Date(t).toLocaleTimeString('ar-EG', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' }) : '';
 async function tick() {
   try {
     const { data, error } = await sb.rpc('screen_state', { p_key: key });
@@ -78,8 +79,16 @@ async function tick() {
     $('err').textContent = '';
     $('clinic').textContent = data.clinic || 'العيادة';
     const st = $('status');
-    st.className = data.day_ended ? 'off' : data.doctor_present ? 'on' : '';
-    st.textContent = data.day_ended ? 'انتهى العمل لهذا اليوم' : data.doctor_present ? 'الدكتورة موجودة' : 'الدكتورة لم تصل بعد';
+    const ab = (data.doctor_absence && data.doctor_absence.kind) ? data.doctor_absence : null;
+    if (ab) {
+      st.className = 'abs';
+      st.textContent = ab.kind === 'emergency' ? 'الدكتورة في حالة طارئة — تعود قريبًا'
+        : ab.kind === 'day' ? 'الدكتورة معتذرة اليوم — حالة ولادة'
+        : (ab.overdue ? 'حالة ولادة — تعود قريبًا' : 'حالة ولادة — تعود ' + fmtClock(ab.until));
+    } else {
+      st.className = data.day_ended ? 'off' : data.doctor_present ? 'on' : '';
+      st.textContent = data.day_ended ? 'انتهى العمل لهذا اليوم' : data.doctor_present ? 'الدكتورة موجودة' : 'الدكتورة لم تصل بعد';
+    }
     const cfg = Object.assign({ current: true, next: true, present: true, absent: true, late: true }, data.cfg || {});
     const sh = (id, on) => $(id).classList.toggle('hid', !on);
     sh('colL', cfg.current); sh('nextCard', cfg.next); sh('bPresent', cfg.present); sh('bAbsent', cfg.absent); sh('bLate', cfg.late);
@@ -87,7 +96,7 @@ async function tick() {
     sh('empty', !(cfg.current || cfg.next || cfg.present || cfg.absent || cfg.late));
     $('curCard').className = 'card cardCur' + (data.current_urgent ? ' u' : '');
     $('cur').textContent = data.has_current ? (data.current_urgent ? '🚨' : data.current) : '-';
-    $('curSub').textContent = data.has_current ? (data.current_urgent ? 'كشف مستعجل' : 'داخل الكشف الآن') : 'لا يوجد كشف جارٍ الآن';
+    $('curSub').textContent = data.has_current ? (data.current_urgent ? 'كشف مستعجل' : 'داخل الكشف الآن') : (ab ? (ab.kind === 'emergency' ? 'الدكتورة في حالة طارئة' : ab.kind === 'day' ? 'العيادة معتذرة اليوم' : 'الدكتورة في حالة ولادة') : 'لا يوجد كشف جارٍ الآن');
     const nx = data.next || [];
     $('nxt').textContent = nx.length ? lab(nx[0]) : '-';
     $('present').textContent = data.present; $('absentN').textContent = data.absent || 0;

@@ -16,7 +16,7 @@ h1{margin:0;text-align:center;color:var(--dark);font-size:22px}
 .sub{text-align:center;color:var(--muted);margin:2px 0 16px}
 .card{background:#fff;border:1px solid var(--border);border-radius:18px;padding:18px;box-shadow:0 4px 16px rgba(142,107,176,.12);margin-bottom:12px}
 .doc{border-radius:14px;padding:12px;text-align:center;font-weight:800;font-size:18px;color:#fff;margin-bottom:12px}
-.doc.on{background:var(--ok)} .doc.off{background:var(--bad)}
+.doc.on{background:var(--ok)} .doc.off{background:var(--bad)} .doc.abs{background:#c98a12}
 .nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
 .num{background:#faf3fc;border-radius:14px;text-align:center;padding:12px 6px}
 .num b{display:block;font-size:44px;line-height:1.1;color:var(--dark)} .num span{font-size:14px;color:var(--muted)}
@@ -48,6 +48,7 @@ const out = document.getElementById('out');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TYPE = { exam: 'كشف', consult: 'استشارة' };
 const STATUS = { waiting: 'في الانتظار', arrived: 'تم تسجيل حضورك', in_progress: 'جاري الكشف', skipped: 'تم تخطي دورك مؤقتًا' };
+const fmtClock = (t) => { if (!t) return ''; return new Date(t).toLocaleTimeString('ar-EG', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' }); };
 const fmtDate = (d) => { if (!d) return ''; const [y, m, dd] = String(d).split('-'); return dd + '/' + m + '/' + y; };
 const DAYS = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const dayName = (d) => DAYS[new Date(d + 'T12:00:00Z').getUTCDay()];
@@ -61,6 +62,12 @@ function urgText(n) {
   return t + ' أثناء انتظارك، وقد يتأخر دورك قليلًا. شكرًا لتفهمك.';
 }
 function message(d) {
+  const ab = d.doctor_absence;
+  if (ab && ab.kind === 'day') return 'العيادة معتذرة عن استقبال اليوم بسبب حالة ولادة. دورك محفوظ، وكلّمي الاستقبال لإعادة الحجز في يوم تاني.';
+  if (ab && ab.kind === 'emergency') return 'الدكتورة دخلت حالة طارئة وستعود في أقرب وقت. دورك محفوظ زي ما هو، استني شوية وحدّثي الصفحة.';
+  if (ab && ab.kind === 'back_at') return ab.overdue
+    ? 'الدكتورة في حالة ولادة وعودتها متوقعة قريبًا. دورك محفوظ زي ما هو.'
+    : 'الدكتورة في حالة ولادة وستعود الساعة ' + fmtClock(ab.until) + '. دورك محفوظ زي ما هو.';
   if (d.late) return 'تم تسجيل تأخرك في الحضور. من فضلك توجّهي لموظفة الاستقبال.';
   if (!d.is_today) return 'موعدك يوم ' + dayName(d.visit_date) + ' ' + fmtDate(d.visit_date) + '. يبدأ تتبع الدور في يوم الزيارة.';
   if (d.status === 'in_progress') return 'الدكتورة تكشف عليكِ الآن 💜';
@@ -73,8 +80,12 @@ function message(d) {
 function render(d) {
   if (d.clinic_name) document.getElementById('clinicName').textContent = '🌸 ' + d.clinic_name;
   const now = new Date().toLocaleTimeString('ar-EG', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' });
+  const ab = (d.doctor_absence && d.doctor_absence.kind) ? d.doctor_absence : null;
   out.innerHTML = `
-    <div class="doc ${d.doctor_arrived ? 'on' : 'off'}">${d.doctor_arrived ? '🟢 الدكتورة وصلت إلى العيادة' : '🔴 الدكتورة لم تصل بعد'}</div>
+    ${ab
+      ? `<div class="doc abs">${ab.kind === 'emergency' ? '🚨 الدكتورة دخلت حالة طارئة — تعود في أقرب وقت' : ab.kind === 'day' ? '🤱 الدكتورة معتذرة اليوم عن الاستقبال (حالة ولادة)' : (ab.overdue ? '🤱 الدكتورة في حالة ولادة — عودتها متوقعة قريبًا' : '🤱 الدكتورة في حالة ولادة — تعود الساعة ' + fmtClock(ab.until))}</div>
+         <div class="notice">دورك محفوظ زي ما هو ومش هيتغير. للاستفسار أو لإعادة الحجز كلّمي الاستقبال.</div>`
+      : `<div class="doc ${d.doctor_arrived ? 'on' : 'off'}">${d.doctor_arrived ? '🟢 الدكتورة وصلت إلى العيادة' : '🔴 الدكتورة لم تصل بعد'}</div>`}
     <div class="card"><p style="margin:0 0 10px;text-align:center">أهلًا بكِ <b>${esc(d.patient_name)}</b> في عيادة الدكتورة</p>
       <div class="nums">
         <div class="num big ${d.is_urgent ? 'urg' : ''}"><b>${d.is_urgent ? '🚨' : d.queue_no}</b><span>${d.is_urgent ? 'كشف مستعجل' : 'رقم دورك'}</span></div>
