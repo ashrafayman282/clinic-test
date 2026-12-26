@@ -1259,6 +1259,7 @@ document.addEventListener('submit', async (e) => {
         try {
           const n = await rpc('postpone_visit', { p_visit_id: v.id, p_new_date: to });
           if (v.requested_time && n && n.id) { try { await rpc('set_requested_time', { p_visit_id: n.id, p_time: v.requested_time }); } catch (e) {} }
+          try { await rpc('mark_postponed_reason', { p_visit: v.id, p_reason: 'delivery' }); } catch (e) {}
           ok++;
         } catch (e) { bad++; }
       }
