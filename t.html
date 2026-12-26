@@ -213,6 +213,7 @@ async function load(sb) {
   try {
     const { data, error } = await sb.rpc('get_tracking', { p_token: token });
     if (error) throw error;
+    if (data && data.found && !data.closed) { try { const ar = await sb.rpc('tracking_absence', { p_token: token }); if (ar && ar.data) data.doctor_absence = ar.data; } catch (e) {} }
     if (!data || !data.found) { stopped = true; clearTimeout(timer); box('❓', 'الرابط غير صحيح', 'تأكدي من الرابط أو تواصلي مع العيادة.'); return; }
     if (data.closed) {
       stopped = true; clearTimeout(timer);
