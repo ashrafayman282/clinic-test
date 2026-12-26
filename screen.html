@@ -114,8 +114,10 @@ async function tick() {
     if (!urgAbs) $('curSub').textContent = data.has_current ? (data.current_urgent ? 'كشف مستعجل' : 'داخل الكشف الآن') : 'لا يوجد كشف جارٍ الآن';
     const nx = data.next || [];
     const nxEl = $('nxt');
-    nxEl.textContent = nx.length ? lab(nx[0]) : '';
-    nxEl.style.display = nx.length ? '' : 'none';
+    nxEl.textContent = nx.length ? lab(nx[0]) : 'لا يوجد';
+    nxEl.style.fontSize = nx.length ? '' : '5vh';
+    nxEl.style.color = nx.length ? '' : '#a99bb3';
+    nxEl.style.display = '';
     $('present').textContent = data.present; $('absentN').textContent = data.absent || 0;
     $('lateN').textContent = (data.late || []).length;
     $('lateList').innerHTML = (data.late || []).length ? data.late.map(n => `<div class="chip late">${n}</div>`).join('') : '<div class="none">لا يوجد</div>';
