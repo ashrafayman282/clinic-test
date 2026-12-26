@@ -16,7 +16,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:2.2
 #clock{font-size:3.6vh;font-weight:700;color:#8e6bb0;direction:ltr}
 .hr{display:flex;align-items:center;gap:2vw}
 #status{padding:1vh 2vw;border-radius:99px;font-size:2.6vh;color:#fff;background:#7d6e88}
-#status.on{background:#2e9e6b}#status.off{background:#d64545}#status.abs{background:#c98a12}
+#status.on{background:#2e9e6b}#status.off{background:#d64545}#status.abs{background:#c98a12}#status.abs.urg{background:#d64545}
 main{flex:1;display:flex;gap:2.5vh 2.5vw;padding:0 3vw 3vh;min-height:0}
 #colR{flex:1;display:flex;flex-direction:column;gap:2.5vh;min-height:0}
 #colL{flex:1.25;display:flex;min-height:0}
@@ -81,7 +81,7 @@ async function tick() {
     const st = $('status');
     const ab = (data.doctor_absence && data.doctor_absence.kind) ? data.doctor_absence : null;
     if (ab) {
-      st.className = 'abs';
+      st.className = 'abs' + (ab.kind === 'emergency' ? ' urg' : '');
       st.textContent = ab.kind === 'emergency' ? 'الدكتورة في حالة طارئة — تعود قريبًا'
         : ab.kind === 'day' ? 'الدكتورة معتذرة اليوم — حالة ولادة'
         : (ab.overdue ? 'حالة ولادة — تعود قريبًا' : 'حالة ولادة — تعود ' + fmtClock(ab.until));
